@@ -15,7 +15,9 @@
     "mongoose": "latest",
     "nodemailer": "latest",
     "react": "latest",
-    "react-dom": "latest",
+    "react-dom": "latest"
+  },
+  "devDependencies": {
     "vite": "^8.0.13"
   }
 }
