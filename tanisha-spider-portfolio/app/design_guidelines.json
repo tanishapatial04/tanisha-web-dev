@@ -1,0 +1,69 @@
+{
+  "project": "Tanisha Thakur Spider-Girl Developer Portfolio",
+  "designDirection": "Cinematic spider-verse inspired developer portfolio using dark pink and magenta instead of generic purple/red. Feminine but bold, comic-book, sharp, premium, production-ready.",
+  "colorTokens": {
+    "backgroundBlack": "#050209",
+    "deepInk": "#100717",
+    "panelGlass": "rgba(255,255,255,0.055)",
+    "panelStrong": "rgba(255,255,255,0.09)",
+    "primaryPink": "#ff2fa8",
+    "hotPink": "#ff0f7b",
+    "electricMagenta": "#c900ff",
+    "softBlush": "#ffd1ec",
+    "textPrimary": "#fff7fc",
+    "textMuted": "#c9acc1",
+    "borderPink": "rgba(255,47,168,0.28)",
+    "glowShadow": "0 28px 90px rgba(255, 15, 123, 0.22)"
+  },
+  "typography": {
+    "display": "Bebas Neue — oversized cinematic uppercase hero typography",
+    "heading": "Syne — bold futuristic section headings",
+    "body": "Space Grotesk — clean developer-friendly reading text",
+    "avoid": ["Inter", "Roboto", "generic purple SaaS typography"]
+  },
+  "spacing": {
+    "pageMaxWidth": "1120px-1180px",
+    "sectionPaddingDesktop": "98px 0",
+    "sectionPaddingMobile": "72px 0",
+    "cardPadding": "24px",
+    "gridGap": "18px"
+  },
+  "componentStyle": {
+    "buttons": "Sharp angular buttons using clipped polygon edges, uppercase labels, dark pink glow hover, 4px/18px asymmetric radius fallback.",
+    "cards": "Glassmorphism dark panels with pink borders, soft glow, rounded 26px corners, hover lift.",
+    "hero": "Asymmetric layout: huge left typography, illustrated spider-girl mask card on right, animated web SVG behind.",
+    "marquee": "Comic-style scrolling strip with service keywords and star dividers.",
+    "forms": "Dark glass inputs with pink focus rings, backend-ready POST /api/contact integration."
+  },
+  "animationSpecs": {
+    "heroEntrance": "Framer Motion fade-up, 0.7s easeOut",
+    "heroCardEntrance": "Scale from 0.9, slight rotate, 0.9s duration",
+    "floatingMask": "CSS float 5.5s ease-in-out infinite",
+    "webPulse": "SVG dashed strokes pulse between pink and blush every 6s",
+    "backgroundDrift": "Halftone radial pattern drifts slowly over 16s",
+    "marquee": "Horizontal linear infinite scroll, 18s"
+  },
+  "imageSearchKeywords": [
+    "dark pink spider girl silhouette neon web",
+    "magenta spider web texture black background",
+    "female superhero mask neon pink abstract",
+    "cyberpunk spider web pink halftone",
+    "cinematic comic book dark pink heroine",
+    "neon web developer girl illustration"
+  ],
+  "heroImageRecommendations": {
+    "primary": "Use abstract spider-girl mask or female silhouette with neon pink webs, not direct copyrighted Spider-Man artwork.",
+    "safeAlternative": "Commission or generate original masked heroine silhouette with dark magenta hood, white angular lenses, glowing code/web elements.",
+    "textureOverlays": ["halftone dots", "dashed web lines", "grain noise", "pink rim light", "comic panel shadows"]
+  },
+  "contentStrategy": {
+    "tone": "Confident, cinematic, fun, developer-focused.",
+    "positioning": "WordPress/PHP developer who also solves automation, funnel, hosting, security and integration problems.",
+    "ctaPriority": ["See Projects", "Download Resume", "Contact"]
+  },
+  "accessibility": {
+    "contrast": "Keep textPrimary on dark backgrounds. Use softBlush for secondary highlight text.",
+    "motion": "Animations are decorative; keep content readable without motion.",
+    "forms": "Inputs include required validation and visible focus states."
+  }
+}
