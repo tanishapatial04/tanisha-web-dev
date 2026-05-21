@@ -12,10 +12,9 @@ const contactSchema = new mongoose.Schema({
 const Contact = mongoose.models.Contact || mongoose.model('Contact', contactSchema);
 
 async function connectToDatabase() {
+  if (process.env.NO_DB === 'true') return;
   if (mongoose.connection.readyState === 1) return;
-  if (!process.env.MONGODB_URI) {
-    throw new Error('MONGODB_URI is not configured.');
-  }
+  if (!process.env.MONGODB_URI) return;
 
   await mongoose.connect(process.env.MONGODB_URI, {
     keepAlive: true,
@@ -69,8 +68,18 @@ export async function POST(request) {
       return new Response(JSON.stringify({ error: 'Please enter a valid email.' }), { status: 400, headers: { 'content-type': 'application/json' } });
     }
 
-    await connectToDatabase();
-    const saved = await Contact.create({ name, email, message, projectType });
+    let saved;
+    const useDb = process.env.NO_DB !== 'true' && Boolean(process.env.MONGODB_URI);
+    if (useDb) {
+      try {
+        await connectToDatabase();
+        saved = await Contact.create({ name, email, message, projectType });
+      } catch (dbErr) {
+        console.error('DB save failed, continuing to attempt email send:', dbErr?.message || dbErr);
+      }
+    } else {
+      console.log('Skipping database save (NO_DB=true or MONGODB_URI not provided).');
+    }
 
     try {
       await sendNotificationEmail({ name, email, projectType, message });
@@ -78,7 +87,7 @@ export async function POST(request) {
       console.error('Contact email failed:', error?.message || error);
     }
 
-    return new Response(JSON.stringify({ ok: true, id: saved._id }), { status: 201, headers: { 'content-type': 'application/json' } });
+    return new Response(JSON.stringify({ ok: true, id: saved?._id }), { status: 201, headers: { 'content-type': 'application/json' } });
   } catch (error) {
     console.error('Contact POST error:', error?.message || error);
     return new Response(JSON.stringify({ error: 'Something went wrong while saving your message.' }), { status: 500, headers: { 'content-type': 'application/json' } });

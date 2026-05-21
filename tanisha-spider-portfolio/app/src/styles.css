@@ -626,10 +626,6 @@ footer {
     font-size: 88px
   }
 
-  .hero h1 span {
-    -webkit-text-stroke: 1px var(--pink)
-  }
-
   .hero-actions .btn {
     width: 100%
   }
