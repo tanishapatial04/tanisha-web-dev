@@ -100,12 +100,19 @@ function ProjectsSlider({ projects }) {
   const [index, setIndex] = useState(0);
   const [visible, setVisible] = useState(typeof window !== 'undefined' && window.innerWidth >= 900 ? 3 : 1);
   const [paused, setPaused] = useState(false);
+  const [sliderWidth, setSliderWidth] = useState(0);
   const autoplayRef = useRef(null);
+  const sliderWindowRef = useRef(null);
+  const slideGap = 28;
 
   useEffect(() => {
-    const onResize = () => setVisible(window.innerWidth >= 900 ? 3 : 1);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const updateLayout = () => {
+      setVisible(window.innerWidth >= 900 ? 3 : 1);
+      setSliderWidth(sliderWindowRef.current?.clientWidth || 0);
+    };
+    updateLayout();
+    window.addEventListener('resize', updateLayout);
+    return () => window.removeEventListener('resize', updateLayout);
   }, []);
 
   useEffect(() => {
@@ -128,12 +135,12 @@ function ProjectsSlider({ projects }) {
     return () => { if (autoplayRef.current) clearInterval(autoplayRef.current); };
   }, [paused, maxIndex]);
 
-  const slidePercent = 100 / visible;
+  const slideShift = sliderWidth > 0 ? (sliderWidth - slideGap * (visible - 1)) / visible + slideGap : 0;
 
   return <div className="project-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
     <button className="slider-btn prev" onClick={prev} aria-label="Previous"><ChevronLeft size={20}/></button>
-    <div className="slider-window">
-      <div className="slider-track" style={{ transform: `translateX(-${index * slidePercent}%)`, gap: '28px', '--visible': visible, '--gap': '28px' }}>
+    <div className="slider-window" ref={sliderWindowRef}>
+      <div className="slider-track" style={{ transform: `translateX(-${index * slideShift}px)`, gap: `${slideGap}px`, '--visible': visible, '--gap': `${slideGap}px` }}>
         {projects.map((p, i) => (
           <article className="project-card slide" key={p.title} aria-hidden={i < index || i >= index + visible}>
             <span>0{i+1}</span>
