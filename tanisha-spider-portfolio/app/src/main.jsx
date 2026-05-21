@@ -135,12 +135,15 @@ function ProjectsSlider({ projects }) {
     return () => { if (autoplayRef.current) clearInterval(autoplayRef.current); };
   }, [paused, maxIndex]);
 
+  const isSingle = visible === 1;
   const slideShift = sliderWidth > 0 ? (sliderWidth - slideGap * (visible - 1)) / visible + slideGap : 0;
+  const trackTransform = isSingle ? `translateX(-${index * 100}%)` : `translateX(-${index * slideShift}px)`;
+  const trackGap = isSingle ? 0 : slideGap;
 
   return <div className="project-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
     <button className="slider-btn prev" onClick={prev} aria-label="Previous"><ChevronLeft size={20}/></button>
     <div className="slider-window" ref={sliderWindowRef}>
-      <div className="slider-track" style={{ transform: `translateX(-${index * slideShift}px)`, gap: `${slideGap}px`, '--visible': visible, '--gap': `${slideGap}px` }}>
+      <div className="slider-track" style={{ transform: trackTransform, gap: `${trackGap}px`, '--visible': visible, '--gap': `${trackGap}px` }}>
         {projects.map((p, i) => (
           <article className="project-card slide" key={p.title} aria-hidden={i < index || i >= index + visible}>
             <span>0{i+1}</span>
