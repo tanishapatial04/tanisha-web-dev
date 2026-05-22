@@ -173,7 +173,7 @@ function ContactForm() {
     const data = Object.fromEntries(new FormData(e.currentTarget));
     setStatus('Sending...');
     try {
-      const res = await fetch(import.meta.env.VITE_API_URL || 'http://localhost:5000/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await fetch(import.meta.env.VITE_API_URL || 'https://tanisha-web-dev.onrender.com/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (!res.ok) throw new Error('Failed');
       e.currentTarget.reset();
       setStatus('Message saved. Your web is cast 🕸️');
