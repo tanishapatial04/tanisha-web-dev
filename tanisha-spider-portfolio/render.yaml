@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: tanisha-portfolio-backend
+    env: node
+    branch: main
+    plan: free
+    buildCommand: cd server && npm install
+    startCommand: cd server && npm start
+    autoDeploy: true
+    envVars:
+      - key: FILE_STORE
+        value: "true"
+      - key: NO_DB
+        value: "true"
+      - key: CLIENT_URL
+        value: "https://tanisha-web-dev.vercel.app"

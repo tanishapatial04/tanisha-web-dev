@@ -173,12 +173,13 @@ function ContactForm() {
     const data = Object.fromEntries(new FormData(e.currentTarget));
     setStatus('Sending...');
     try {
-      const res = await fetch('/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+      const res = await fetch(import.meta.env.VITE_API_URL || 'http://localhost:5000/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
       if (!res.ok) throw new Error('Failed');
       e.currentTarget.reset();
       setStatus('Message saved. Your web is cast 🕸️');
-    } catch {
-      setStatus('Backend not connected yet. Add MongoDB URI and deploy API.');
+    } catch (err) {
+      console.error('Contact form error:', err);
+      setStatus('Backend not connected yet. Add API or correct endpoint.');
     }
   };
   return <form className="contact-form" onSubmit={handleSubmit}>
