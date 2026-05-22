@@ -14,3 +14,7 @@ services:
         value: "true"
       - key: CLIENT_URL
         value: "https://tanisha-web-dev.vercel.app"
+      - key: SUBMISSION_USER
+        value: "tanisha"
+      - key: SUBMISSION_PASS
+        value: "tanisha23!@#"
