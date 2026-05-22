@@ -170,12 +170,13 @@ function ContactForm() {
   const [status, setStatus] = useState('');
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const data = Object.fromEntries(new FormData(e.currentTarget));
+    const form = e.currentTarget;
+    const data = Object.fromEntries(new FormData(form));
     setStatus('Sending...');
     try {
       const res = await fetch(import.meta.env.VITE_API_URL || 'https://tanisha-web-dev.onrender.com/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      if (!res.ok) throw new Error('Failed');
-      e.currentTarget.reset();
+      if (!res.ok) throw new Error(`Failed: ${res.status}`);
+      form.reset();
       setStatus('Message saved. Your web is cast 🕸️');
     } catch (err) {
       console.error('Contact form error:', err);
