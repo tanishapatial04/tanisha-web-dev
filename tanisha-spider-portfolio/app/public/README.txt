@@ -1,1 +1,1 @@
-Add Tanisha_Thakur_Resume.pdf here for the resume download CTA.
+Add Tanisha_Rajput_Resume.pdf here for the resume download CTA.

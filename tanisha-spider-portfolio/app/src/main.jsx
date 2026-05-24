@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import heroImage from './assets/hero-no-bg.png';
-import resumePdf from './assets/Tanisha_Thakur_Resume.pdf';
+import resumePdf from './assets/Tanisha_Rajput_Resume.pdf';
 import './styles.css';
 
 const skills = [
@@ -78,7 +78,7 @@ function Hero() {
     </div>
     <motion.div className="hero-copy" initial="hidden" animate="visible" variants={fadeUp}>
       <span className="eyebrow"><Sparkles size={16}/> WordPress • PHP • Automation</span>
-      <h1>Tanisha <span>Thakur</span></h1>
+      <h1>Tanisha <span>Rajput</span></h1>
       <p className="hero-lead">Spider-girl energy for websites that do not just sit pretty — they crawl through bugs, catch leads, and ship clean.</p>
       <div className="hero-actions">
         <a className="btn primary" href="#projects">See Projects <ArrowUpRight size={18}/></a>
@@ -220,7 +220,7 @@ function App() {
     <Section id="contact" kicker="Contact" title="Ready to launch something dangerously pretty?">
       <div className="contact-layout"><div><p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p><div className="socials"><a href="mailto:tanishapatial04@gmail.com"><Mail/> Email</a><a href="https://github.com/tanishapatial04" target="_blank"><Code2/> GitHub</a></div></div><ContactForm/></div>
     </Section>
-    <footer>© {new Date().getFullYear()} Tanisha Thakur · Designed with dark pink webs and developer chaos.</footer>
+    <footer>© {new Date().getFullYear()} Tanisha Rajput · Designed with dark pink webs and developer chaos.</footer>
   </main>;
 }
 

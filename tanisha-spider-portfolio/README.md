@@ -1,4 +1,4 @@
-# Tanisha Thakur — Spider-Girl Developer Portfolio
+# Tanisha Rajput — Spider-Girl Developer Portfolio
 
 A cinematic dark-pink React portfolio with animated webs, floating spider-girl hero art, responsive components, contact form backend, and a full design guideline file.
 
@@ -25,7 +25,7 @@ The contact form posts to `/api/contact`. In production, configure your frontend
 
 ## Resume CTA
 
-Place your resume PDF in `app/public/Tanisha_Thakur_Resume.pdf` so the Resume button can download it.
+Place your resume PDF in `app/public/Tanisha_Rajput_Resume.pdf` so the Resume button can download it.
 
 ## Design guidelines
 
