@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight } from 'lucide-react';
 import { motion } from 'framer-motion';
 import heroImage from './assets/hero-no-bg.png';
-import resumePdf from './assets/Tanisha_Rajput_Resume.pdf';
+import resumePdf from "./assets/Tanisha_Thakur_Resume.pdf";
 import './styles.css';
 
 const skills = [
