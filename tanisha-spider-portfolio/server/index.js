@@ -80,7 +80,7 @@ async function sendNotificationEmail({ name, email, projectType, message }) {
   await transporter.sendMail({
     from,
     to,
-    subject: `Portfolio contact from ${name}`,
+    subject: `🚨 NEW INQUIRY: ${name} - Portfolio Contact`,
     text: `New contact submission:\n\nName: ${name}\nEmail: ${email}\nProject Type: ${projectType || 'N/A'}\n\nMessage:\n${message}`,
     html: `<p><strong>Name:</strong> ${escapeHtml(name)}</p><p><strong>Email:</strong> ${escapeHtml(email)}</p><p><strong>Project Type:</strong> ${escapeHtml(projectType || 'N/A')}</p><p><strong>Message:</strong></p><p>${escapeHtml(message).replace(/\n/g, '<br/>')}</p>`
   });
