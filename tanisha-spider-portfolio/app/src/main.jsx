@@ -218,7 +218,7 @@ function App() {
       <div className="timeline"><div><BriefcaseBusiness/><h3>Web Developer — Avaptech Solutions</h3><p>2023–Present · Responsive WordPress/PHP sites, server migrations, DNS, SSL, custom themes, ACF, plugins, admin dashboards and troubleshooting.</p></div><div><GraduationCap/><h3>BCA + MCA — IK Gujral Punjab Technical University</h3><p>BCA 2022–2025 · MCA pursuing 2025–Present.</p></div></div>
     </Section>
     <Section id="contact" kicker="Contact" title="Ready to launch something dangerously pretty?">
-      <div className="contact-layout"><div><p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p><div className="socials"><a href="mailto:tanishapatial04@gmail.com"><Mail/> Email</a><a href="https://github.com/tanishapatial04" target="_blank"><Code2/> GitHub</a></div></div><ContactForm/></div>
+      <div className="contact-layout"><div><p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p></div><ContactForm/></div>
     </Section>
     <footer>© {new Date().getFullYear()} Tanisha Rajput · Designed with dark pink webs and developer chaos.</footer>
   </main>;
