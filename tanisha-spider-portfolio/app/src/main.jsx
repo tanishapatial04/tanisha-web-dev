@@ -1,10 +1,31 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight, Copy, Check } from 'lucide-react';
 import { motion } from 'framer-motion';
 import heroImage from './assets/hero-no-bg.png';
 import resumePdf from "./assets/Tanisha_Thakur_Resume.pdf";
 import './styles.css';
+
+const CONTACT_EMAIL = 'tanishapatial04@gmail.com';
+const LINKEDIN_URL = 'https://www.linkedin.com/in/tanisha-r04/';
+const WHATSAPP_DISPLAY = '+91 6230 697 584';
+const WHATSAPP_URL = 'https://wa.me/916230697584';
+
+function LinkedInIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
+    </svg>
+  );
+}
+
+function WhatsAppIcon({ size = 18 }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0 0 12.04 2m.01 1.67c2.2 0 4.26.86 5.82 2.42a8.225 8.225 0 0 1 2.41 5.83c0 4.54-3.7 8.23-8.24 8.23-1.48 0-2.93-.39-4.19-1.15l-.3-.17-3.12.82.83-3.04-.2-.32a8.188 8.188 0 0 1-1.26-4.38c.01-4.54 3.7-8.24 8.25-8.24m-3.53 3.6c-.2 0-.52.07-.79.37-.27.29-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.07c.15.2 2.09 3.2 5.08 4.49.71.31 1.26.49 1.69.62.71.23 1.36.2 1.87.12.57-.08 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35s-1.76-.87-2.03-.97c-.27-.1-.47-.15-.67.15-.2.29-.77.97-.94 1.16-.17.2-.35.22-.64.08-.3-.15-1.26-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.29-.02-.45.13-.6.13-.13.3-.35.45-.52.15-.17.2-.29.3-.49.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51z" />
+    </svg>
+  );
+}
 
 const skills = [
   'WordPress', 'PHP', 'MySQL', 'JavaScript', 'jQuery', 'AJAX', 'GraphQL', 'REST API',
@@ -168,21 +189,38 @@ function ProjectsSlider({ projects }) {
 
 function ContactForm() {
   const [status, setStatus] = useState('');
-  const handleSubmit = async (e) => {
+  const [mailtoHref, setMailtoHref] = useState('');
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form));
-    setStatus('Sending...');
-    try {
-      const res = await fetch(import.meta.env.VITE_API_URL || 'https://tanisha-web-dev.onrender.com/api/contact', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
-      if (!res.ok) throw new Error(`Failed: ${res.status}`);
-      form.reset();
-      setStatus('Message saved. Your web is cast 🕸️');
-    } catch (err) {
-      console.error('Contact form error:', err);
-      setStatus('Backend not connected yet. Add API or correct endpoint.');
+    const name = String(data.name || '').trim();
+    const email = String(data.email || '').trim();
+    const projectType = String(data.projectType || 'WordPress / Website Project').trim();
+    const message = String(data.message || '').trim();
+
+    if (!name || !email || !message) {
+      setStatus('Please fill in your name, email, and message.');
+      setMailtoHref('');
+      return;
     }
+
+    const subject = `Portfolio Inquiry: ${projectType} — ${name}`;
+    const body = `Hi Tanisha,\n\nName: ${name}\nEmail: ${email}\nProject Type: ${projectType}\n\nMessage:\n${message}`;
+    const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+
+    setMailtoHref(href);
+    setStatus('Opening your email app… If it did not launch, use the link below or reach me on LinkedIn/WhatsApp.');
+
+    const link = document.createElement('a');
+    link.href = href;
+    link.style.display = 'none';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
+
   return <form className="contact-form" onSubmit={handleSubmit}>
     <input name="name" placeholder="Your name" required />
     <input name="email" type="email" placeholder="Email address" required />
@@ -193,14 +231,73 @@ function ContactForm() {
       <option>Custom Plugin</option>
     </select>
     <textarea name="message" placeholder="Tell me what we are building..." required />
-    <button className="btn primary" type="submit">Send Message <Send size={18}/></button>
-    {status && <p className="form-status">{status}</p>}
+    <button className="btn primary" type="submit">Send via Email <Send size={18}/></button>
+    {status && (
+      <p className="form-status" role="status">
+        {status}{' '}
+        {mailtoHref && (
+          <a className="status-inline-link" href={mailtoHref}>Open email draft</a>
+        )}
+      </p>
+    )}
   </form>;
+}
+
+function ContactLinks() {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2200);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  return (
+    <div>
+      <div className="socials">
+        <a className="social-link email" href={`mailto:${CONTACT_EMAIL}`}>
+          <span className="social-icon-wrap"><Mail size={19} aria-hidden="true" /></span>
+          <span className="social-meta">
+            <strong>Email</strong>
+            <span>{CONTACT_EMAIL}</span>
+          </span>
+          <ArrowUpRight className="social-arrow" size={16} aria-hidden="true" />
+        </a>
+        <a className="social-link linkedin" href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer">
+          <span className="social-icon-wrap"><LinkedInIcon size={19} /></span>
+          <span className="social-meta">
+            <strong>LinkedIn</strong>
+            <span>linkedin.com/in/tanisha-r04</span>
+          </span>
+          <ArrowUpRight className="social-arrow" size={16} aria-hidden="true" />
+        </a>
+        <a className="social-link whatsapp" href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer">
+          <span className="social-icon-wrap"><WhatsAppIcon size={19} /></span>
+          <span className="social-meta">
+            <strong>WhatsApp</strong>
+            <span>{WHATSAPP_DISPLAY}</span>
+          </span>
+          <ArrowUpRight className="social-arrow" size={16} aria-hidden="true" />
+        </a>
+      </div>
+      <button type="button" className="copy-email-btn" onClick={handleCopyEmail}>
+        {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+        <span>{copied ? 'Email copied!' : 'Copy email address'}</span>
+      </button>
+    </div>
+  );
 }
 
 function App() {
   return <main>
-    <nav className="nav"><a href="#home" className="brand">Tanisha</a><div><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div></nav>
+    <nav className="nav">
+      <a href="#home" className="brand">Tanisha</a>
+      <div><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
+    </nav>
     <Hero />
     <div className="marquee"><span>✦ CUSTOM THEMES ✦ WORDPRESS PLUGINS ✦ AUTOMATION SYSTEMS ✦ CLEAN PHP ✦ BUG HUNTER ✦ </span><span>✦ CUSTOM THEMES ✦ WORDPRESS PLUGINS ✦ AUTOMATION SYSTEMS ✦ CLEAN PHP ✦ BUG HUNTER ✦ </span></div>
     <Section id="about" kicker="About" title="I build sharp, secure, client-ready web systems.">
@@ -218,7 +315,13 @@ function App() {
       <div className="timeline"><div><BriefcaseBusiness/><h3>Web Developer — Avaptech Solutions</h3><p>2023–Present · Responsive WordPress/PHP sites, server migrations, DNS, SSL, custom themes, ACF, plugins, admin dashboards and troubleshooting.</p></div><div><GraduationCap/><h3>BCA + MCA — IK Gujral Punjab Technical University</h3><p>BCA 2022–2025 · MCA pursuing 2025–Present.</p></div></div>
     </Section>
     <Section id="contact" kicker="Contact" title="Ready to launch something dangerously pretty?">
-      <div className="contact-layout"><div><p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p></div><ContactForm/></div>
+      <div className="contact-layout">
+        <div>
+          <p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p>
+          <ContactLinks />
+        </div>
+        <ContactForm/>
+      </div>
     </Section>
     <footer>© {new Date().getFullYear()} Tanisha Rajput · Designed with dark pink webs and developer chaos.</footer>
   </main>;

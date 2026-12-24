@@ -511,19 +511,137 @@ main {
 
 .socials {
   display: flex;
+  flex-direction: column;
   gap: 12px;
-  flex-wrap: wrap;
-  margin-top: 26px
+  margin-top: 28px;
+  max-width: 420px
 }
 
-.socials a {
+.social-link {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 16px;
+  background: var(--panel);
+  transition: transform .22s ease, border-color .22s ease, background .22s ease, box-shadow .22s ease
+}
+
+.social-link:hover,
+.social-link:focus-visible {
+  transform: translateY(-2px);
+  background: var(--panel-strong);
+  outline: none
+}
+
+.social-link.email:hover,
+.social-link.email:focus-visible {
+  border-color: rgba(255, 47, 168, .65);
+  box-shadow: 0 12px 32px rgba(255, 47, 168, .2)
+}
+
+.social-link.linkedin:hover,
+.social-link.linkedin:focus-visible {
+  border-color: rgba(10, 102, 194, .75);
+  box-shadow: 0 12px 32px rgba(10, 102, 194, .24)
+}
+
+.social-link.whatsapp:hover,
+.social-link.whatsapp:focus-visible {
+  border-color: rgba(37, 211, 102, .7);
+  box-shadow: 0 12px 32px rgba(37, 211, 102, .2)
+}
+
+.social-icon-wrap {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 13px;
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  border: 1px solid var(--line);
+  justify-content: center;
+  background: rgba(255, 47, 168, .12);
+  color: var(--blush);
+  border: 1px solid rgba(255, 47, 168, .25)
+}
+
+.social-link.linkedin .social-icon-wrap {
+  background: rgba(10, 102, 194, .18);
+  color: #7cc4ff;
+  border-color: rgba(10, 102, 194, .35)
+}
+
+.social-link.whatsapp .social-icon-wrap {
+  background: rgba(37, 211, 102, .15);
+  color: #6ef2a0;
+  border-color: rgba(37, 211, 102, .32)
+}
+
+.social-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1
+}
+
+.social-meta strong {
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--pink)
+}
+
+.social-link.linkedin .social-meta strong {
+  color: #7cc4ff
+}
+
+.social-link.whatsapp .social-meta strong {
+  color: #6ef2a0
+}
+
+.social-meta span {
+  font-size: 15px;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap
+}
+
+.social-arrow {
+  color: var(--muted);
+  flex-shrink: 0;
+  transition: transform .2s ease, color .2s ease
+}
+
+.social-link:hover .social-arrow {
+  transform: translate(2px, -2px);
+  color: var(--text)
+}
+
+.copy-email-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 9px 14px;
   border-radius: 999px;
-  padding: 12px 16px;
-  background: var(--panel)
+  border: 1px solid var(--line);
+  background: rgba(255, 255, 255, .04);
+  color: var(--blush);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color .2s ease, background .2s ease, color .2s ease
+}
+
+.copy-email-btn:hover,
+.copy-email-btn:focus-visible {
+  border-color: var(--pink);
+  background: rgba(255, 47, 168, .12);
+  color: #fff;
+  outline: none
 }
 
 .contact-form {
@@ -544,6 +662,11 @@ main {
   outline: none
 }
 
+.contact-form select option {
+  background: #14031e;
+  color: var(--text)
+}
+
 .contact-form textarea {
   min-height: 140px;
   resize: vertical
@@ -557,7 +680,20 @@ main {
 
 .form-status {
   margin: 0;
-  color: var(--blush)
+  color: var(--blush);
+  font-size: 14px;
+  line-height: 1.55
+}
+
+.status-inline-link {
+  color: var(--pink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  font-weight: 600
+}
+
+.status-inline-link:hover {
+  color: #fff
 }
 
 footer {
@@ -645,5 +781,9 @@ footer {
   .hero-swinger {
     filter: opacity(0.5);
     right: 0
+  }
+
+  .socials {
+    max-width: 100%
   }
 }
