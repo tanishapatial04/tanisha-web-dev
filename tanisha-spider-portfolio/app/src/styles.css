@@ -35,11 +35,6 @@
   margin-top: 18px
 }
 
-.timeline {
-  display: grid;
-  gap: 18px
-}
-
 /* Slider styles */
 .project-slider {
   display: block;
@@ -273,6 +268,23 @@ main {
   max-width: 650px
 }
 
+.hero-location,
+.contact-location {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--blush);
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: .02em
+}
+
+.contact-location {
+  margin-top: 8px;
+  color: var(--muted)
+}
+
 .hero-actions {
   display: flex;
   gap: 14px;
@@ -359,7 +371,8 @@ main {
 .section {
   width: min(1120px, calc(100% - 32px));
   margin: 0 auto;
-  padding: 98px 0
+  padding: 98px 0;
+  scroll-margin-top: 96px
 }
 
 .section-kicker {
@@ -400,7 +413,7 @@ main {
 .stat-grid div,
 .feature-grid article,
 .project-card,
-.timeline div,
+.timeline > div,
 .contact-form {
   border: 1px solid var(--line);
   background: var(--panel);
@@ -412,7 +425,8 @@ main {
 .stat-grid b {
   display: block;
   font-family: 'Bebas Neue';
-  font-size: 46px;
+  font-size: clamp(32px, 3.6vw, 44px);
+  line-height: 1.05;
   color: var(--pink)
 }
 
@@ -420,20 +434,81 @@ main {
   color: var(--muted)
 }
 
+.services-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px
+}
+
+.service-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 26px;
+  padding: 24px;
+  box-shadow: 0 16px 55px rgba(0, 0, 0, .22);
+  transition: transform .25s ease, background .25s ease, border-color .25s ease
+}
+
+.service-card:hover {
+  transform: translateY(-6px);
+  background: var(--panel-strong);
+  border-color: rgba(255, 47, 168, .55)
+}
+
+.service-card svg {
+  color: var(--pink);
+  width: 30px;
+  height: 30px
+}
+
+.service-card h3 {
+  font-family: 'Syne';
+  font-size: 22px;
+  margin: 14px 0 8px
+}
+
+.service-card p {
+  color: var(--muted);
+  line-height: 1.55;
+  margin: 0
+}
+
+.skill-groups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 18px
+}
+
+.skill-group {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 26px;
+  padding: 22px;
+  box-shadow: 0 16px 55px rgba(0, 0, 0, .22)
+}
+
+.skill-group h3 {
+  font-family: 'Syne';
+  font-size: 20px;
+  color: var(--pink);
+  margin: 0 0 16px
+}
+
 .skill-cloud {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px
+  gap: 10px
 }
 
 .skill-cloud span,
 .project-card em {
   border: 1px solid var(--line);
   border-radius: 999px;
-  padding: 10px 14px;
+  padding: 8px 13px;
   background: rgba(255, 47, 168, .08);
   color: var(--blush);
-  font-style: normal
+  font-style: normal;
+  font-size: 14px
 }
 
 .feature-grid {
@@ -502,6 +577,91 @@ main {
 .timeline {
   display: grid;
   gap: 18px
+}
+
+.timeline-card {
+  border: 1px solid var(--line);
+  background: var(--panel);
+  border-radius: 26px;
+  padding: 26px;
+  box-shadow: 0 16px 55px rgba(0, 0, 0, .22)
+}
+
+.timeline-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px
+}
+
+.timeline-head svg {
+  flex-shrink: 0
+}
+
+.timeline-head h3 {
+  margin: 0 0 4px
+}
+
+.timeline-date {
+  display: inline-block;
+  color: var(--pink);
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em
+}
+
+.timeline-list {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 10px;
+  color: var(--muted);
+  line-height: 1.6
+}
+
+.timeline-list li::marker {
+  color: var(--pink)
+}
+
+.education-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px
+}
+
+.edu-item {
+  border: 1px solid rgba(255, 47, 168, .22);
+  background: rgba(255, 255, 255, .04);
+  border-radius: 18px;
+  padding: 18px 20px
+}
+
+.edu-date {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  color: var(--blush);
+  background: rgba(255, 47, 168, .16);
+  border: 1px solid rgba(255, 47, 168, .3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  margin-bottom: 10px
+}
+
+.edu-item h4 {
+  font-family: 'Syne';
+  font-size: 24px;
+  margin: 0 0 4px;
+  color: var(--text)
+}
+
+.edu-item p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted)
 }
 
 .contact-layout {
@@ -741,6 +901,9 @@ footer {
 
   .feature-grid,
   .project-grid,
+  .services-grid,
+  .skill-groups,
+  .education-grid,
   .stat-grid,
   .contact-layout {
     grid-template-columns: 1fr
@@ -771,7 +934,22 @@ footer {
   }
 
   .nav {
-    top: 10px
+    top: 10px;
+    padding: 14px 18px
+  }
+
+  .brand {
+    font-size: 15px;
+    letter-spacing: .11em
+  }
+
+  .nav div {
+    gap: 12px;
+    font-size: 12px
+  }
+
+  .stat-grid b {
+    font-size: 36px
   }
 
   .nav div a:nth-child(2) {

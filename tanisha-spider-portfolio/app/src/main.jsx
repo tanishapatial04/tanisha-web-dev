@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight, Copy, Check } from 'lucide-react';
+import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight, Copy, Check, MapPin, Globe, ShoppingBag, Layers, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import heroImage from './assets/hero-no-bg.png';
 import resumePdf from "./assets/Tanisha_Thakur_Resume.pdf";
@@ -27,30 +27,92 @@ function WhatsAppIcon({ size = 18 }) {
   );
 }
 
-const skills = [
-  'WordPress', 'PHP', 'MySQL', 'JavaScript', 'jQuery', 'AJAX', 'GraphQL', 'REST API',
-  'WooCommerce', 'ACF', 'Elementor', 'WPBakery', 'Divi', 'Webflow', 'Shopify',
-  'GoHighLevel', 'Zapier', 'n8n', 'cPanel', 'DNS', 'SSL', 'Security Fixes'
+const LOCATION_LABEL = 'Mohali, Punjab (Remote)';
+
+const skillGroups = [
+  {
+    title: 'Development',
+    items: [
+      'WordPress', 'PHP', 'MySQL', 'JavaScript', 'jQuery', 'AJAX',
+      'GraphQL', 'REST APIs', 'WooCommerce', 'Elementor', 'WPBakery',
+      'Divi', 'Gutenberg', 'ACF'
+    ]
+  },
+  {
+    title: 'CRM & Automation',
+    items: [
+      'GoHighLevel', 'Klaviyo', 'Mailchimp', 'Zapier', 'Make.com',
+      'n8n', 'ClickFunnels', 'Webhooks', 'A2P Registration'
+    ]
+  },
+  {
+    title: 'Platforms & Tools',
+    items: [
+      'Shopify', 'Webflow', 'GitHub', 'VS Code', 'Postman',
+      'cPanel', 'DNS', 'SSL', 'Hosting & Migrations'
+    ]
+  }
+];
+
+const services = [
+  {
+    icon: Globe,
+    title: 'WordPress websites',
+    desc: 'Landing pages, custom themes, plugins & dashboards'
+  },
+  {
+    icon: ShoppingBag,
+    title: 'E-commerce',
+    desc: 'WooCommerce, Shopify & Webflow builds and fixes'
+  },
+  {
+    icon: Layers,
+    title: 'GoHighLevel',
+    desc: 'Funnels, websites, CRM automation & A2P support'
+  },
+  {
+    icon: Mail,
+    title: 'Email automation',
+    desc: 'Klaviyo & Mailchimp setup, flows and integrations'
+  },
+  {
+    icon: Zap,
+    title: 'Integrations',
+    desc: 'APIs, payments, CRMs, webhooks, Zapier, Make & n8n'
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Care & fixes',
+    desc: 'Speed, security, migrations, DNS, hosting & SSL'
+  }
+];
+
+const experienceHighlights = [
+  'Built custom WordPress websites, themes and plugins with PHP, JavaScript, AJAX and MySQL.',
+  'Created landing pages, sales funnels and lead-generation systems connected to CRMs and payment gateways.',
+  'Built automation workflows using GoHighLevel, Zapier, Make.com and n8n.',
+  'Customised Shopify and Webflow sites; integrated third-party APIs and webhooks.',
+  'Handled migrations, DNS, hosting, SSL, security, speed optimisation and production fixes.'
 ];
 
 const projects = [
   {
     title: 'AI Blog Generator Plugin',
     type: 'WordPress Plugin',
-    desc: 'AI-powered blog generation flow with title-based content generation and pro feature-image concept.',
+    desc: 'WordPress plugin generating AI-powered blog posts from user-provided titles, with automated content workflows.',
     stack: ['WordPress', 'PHP', 'AI APIs', 'Admin UI']
   },
   {
     title: 'HR / Leave Management Plugin',
     type: 'Custom Plugin',
-    desc: 'Employee leave and task management with frontend submissions and admin-side visibility.',
+    desc: 'Employee leave management with frontend submissions, admin dashboard, task tracking and custom database features.',
     stack: ['PHP', 'MySQL', 'AJAX', 'WordPress']
   },
   {
     title: 'Funnel & Automation Systems',
     type: 'Automation Build',
-    desc: 'Lead routing, CRM workflows, webhooks, email sequences, payments and community access automations.',
-    stack: ['GHL', 'Zapier', 'n8n', 'Webhooks']
+    desc: 'CRM, email, payment and membership automations with webhook integrations, pipelines and lead tracking.',
+    stack: ['GoHighLevel', 'Klaviyo', 'Mailchimp', 'Zapier', 'n8n']
   }
 ];
 
@@ -98,9 +160,10 @@ function Hero() {
       />
     </div>
     <motion.div className="hero-copy" initial="hidden" animate="visible" variants={fadeUp}>
-      <span className="eyebrow"><Sparkles size={16}/> WordPress • PHP • Automation</span>
+      <span className="eyebrow"><Sparkles size={16}/> WordPress &amp; PHP • Funnels • Automation</span>
       <h1>Tanisha <span>Rajput</span></h1>
-      <p className="hero-lead">Spider-girl energy for websites that do not just sit pretty — they crawl through bugs, catch leads, and ship clean.</p>
+      <p className="hero-lead">I build websites that capture leads, follow up automatically and ship clean.</p>
+      <p className="hero-location"><MapPin size={15} aria-hidden="true"/> {LOCATION_LABEL}</p>
       <div className="hero-actions">
         <a className="btn primary" href="#projects">See Projects <ArrowUpRight size={18}/></a>
         <a className="btn ghost" href={resumePdf} download>Resume <Download size={18}/></a>
@@ -197,7 +260,7 @@ function ContactForm() {
     const data = Object.fromEntries(new FormData(form));
     const name = String(data.name || '').trim();
     const email = String(data.email || '').trim();
-    const projectType = String(data.projectType || 'WordPress / Website Project').trim();
+    const projectType = String(data.projectType || 'WordPress Website / Plugin').trim();
     const message = String(data.message || '').trim();
 
     if (!name || !email || !message) {
@@ -224,11 +287,13 @@ function ContactForm() {
   return <form className="contact-form" onSubmit={handleSubmit}>
     <input name="name" placeholder="Your name" required />
     <input name="email" type="email" placeholder="Email address" required />
-    <select name="projectType" defaultValue="WordPress / Website Project">
-      <option>WordPress / Website Project</option>
-      <option>Automation Workflow</option>
-      <option>Shopify / Webflow</option>
-      <option>Custom Plugin</option>
+    <select name="projectType" defaultValue="WordPress Website / Plugin">
+      <option>WordPress Website / Plugin</option>
+      <option>GoHighLevel Funnel &amp; A2P</option>
+      <option>Email Automation (Klaviyo / Mailchimp)</option>
+      <option>Shopify / Webflow / WooCommerce</option>
+      <option>Zapier / Make.com / n8n Integration</option>
+      <option>Care, Speed &amp; Security Fix</option>
     </select>
     <textarea name="message" placeholder="Tell me what we are building..." required />
     <button className="btn primary" type="submit">Send via Email <Send size={18}/></button>
@@ -296,28 +361,86 @@ function App() {
   return <main>
     <nav className="nav">
       <a href="#home" className="brand">Tanisha</a>
-      <div><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
+      <div><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
     </nav>
     <Hero />
-    <div className="marquee"><span>✦ CUSTOM THEMES ✦ WORDPRESS PLUGINS ✦ AUTOMATION SYSTEMS ✦ CLEAN PHP ✦ BUG HUNTER ✦ </span><span>✦ CUSTOM THEMES ✦ WORDPRESS PLUGINS ✦ AUTOMATION SYSTEMS ✦ CLEAN PHP ✦ BUG HUNTER ✦ </span></div>
-    <Section id="about" kicker="About" title="I build sharp, secure, client-ready web systems.">
-      <p className="wide-text">I’m a detail-oriented web developer specializing in WordPress, PHP, custom themes, plugins, admin dashboards, API integrations, migrations, hosting setup, DNS, SSL and advanced troubleshooting. Basically: if a site is haunted, I bring the digital exorcism kit.</p>
-      <div className="stat-grid"><div><b>3+ yrs</b><span>hands-on dev experience</span></div><div><b>2023 – Now</b><span>Web Developer at Avaptech Solutions</span></div><div><b>MCA</b><span>Currently pursuing</span></div></div>
+    <div className="marquee"><span>✦ WORDPRESS &amp; PHP ✦ GOHIGHLEVEL FUNNELS ✦ EMAIL AUTOMATION ✦ SHOPIFY &amp; WEBFLOW ✦ ZAPIER • MAKE • N8N ✦ A2P SUPPORT ✦ </span><span>✦ WORDPRESS &amp; PHP ✦ GOHIGHLEVEL FUNNELS ✦ EMAIL AUTOMATION ✦ SHOPIFY &amp; WEBFLOW ✦ ZAPIER • MAKE • N8N ✦ A2P SUPPORT ✦ </span></div>
+    <Section id="about" kicker="Profile" title="WordPress & PHP Developer, Funnels & Automation.">
+      <p className="wide-text">Web developer with 3+ years of hands-on experience building WordPress and custom PHP websites, plugins and dashboards, plus WooCommerce, Shopify and Webflow work.</p>
+      <p className="wide-text">I build GoHighLevel funnels and CRM automation with Klaviyo, Mailchimp, Zapier, Make.com and n8n, including A2P registration support, so enquiries are captured and followed up without depending on someone remembering to reply.</p>
+      <div className="stat-grid">
+        <div><b>3+ yrs</b><span>hands-on dev experience</span></div>
+        <div><b>Apr 2023 – Dec 2026</b><span>Web Developer at Avaptech Solutions</span></div>
+        <div><b>MCA</b><span>2025 – Present · IKGPTU</span></div>
+      </div>
+    </Section>
+    <Section id="services" kicker="Services" title="Websites, funnels and automations that work together.">
+      <div className="services-grid">
+        {services.map(({ icon: Icon, title, desc }) => (
+          <article className="service-card" key={title}>
+            <Icon aria-hidden="true" />
+            <h3>{title}</h3>
+            <p>{desc}</p>
+          </article>
+        ))}
+      </div>
     </Section>
     <Section id="skills" kicker="Skills" title="My tech web — sticky in the best way.">
-      <div className="skill-cloud">{skills.map(s => <span key={s}>{s}</span>)}</div>
-      <div className="feature-grid"><article><Code2/><h3>Frontend + CMS</h3><p>Responsive websites with builders or fully custom code.</p></article><article><Database/><h3>Backend Logic</h3><p>PHP, MySQL, GraphQL and REST API integrations.</p></article><article><Workflow/><h3>Automation</h3><p>CRM workflows, Zapier, n8n, webhooks and funnel systems.</p></article><article><ShieldCheck/><h3>Security</h3><p>SSL, sanitization, escaping, malware cleanup and hardening.</p></article></div>
+      <div className="skill-groups">
+        {skillGroups.map((group) => (
+          <div className="skill-group" key={group.title}>
+            <h3>{group.title}</h3>
+            <div className="skill-cloud">{group.items.map((item) => <span key={item}>{item}</span>)}</div>
+          </div>
+        ))}
+      </div>
+      <div className="feature-grid"><article><Code2/><h3>Frontend + CMS</h3><p>WordPress, WooCommerce, Shopify &amp; Webflow builds and custom code.</p></article><article><Database/><h3>Backend Logic</h3><p>PHP, MySQL, GraphQL, REST APIs and custom admin dashboards.</p></article><article><Workflow/><h3>Funnels &amp; Automation</h3><p>GoHighLevel, Klaviyo, Mailchimp, Zapier, Make.com, n8n &amp; A2P support.</p></article><article><ShieldCheck/><h3>Care &amp; Security</h3><p>Migrations, DNS, hosting, SSL, security and speed optimisation.</p></article></div>
     </Section>
-    <Section id="projects" kicker="Projects" title="Selected missions from the spider-verse.">
+    <Section id="projects" kicker="Selected Projects" title="Selected missions from the spider-verse.">
       <ProjectsSlider projects={projects} />
     </Section>
     <Section id="experience" kicker="Experience + Education" title="Built in real projects, upgraded through study.">
-      <div className="timeline"><div><BriefcaseBusiness/><h3>Web Developer — Avaptech Solutions</h3><p>2023–Present · Responsive WordPress/PHP sites, server migrations, DNS, SSL, custom themes, ACF, plugins, admin dashboards and troubleshooting.</p></div><div><GraduationCap/><h3>BCA + MCA — IK Gujral Punjab Technical University</h3><p>BCA 2022–2025 · MCA pursuing 2025–Present.</p></div></div>
+      <div className="timeline">
+        <div className="timeline-card">
+          <div className="timeline-head">
+            <BriefcaseBusiness aria-hidden="true" />
+            <div>
+              <h3>Web Developer — Avaptech Solutions</h3>
+              <span className="timeline-date">Apr 2023 – Dec 2026</span>
+            </div>
+          </div>
+          <ul className="timeline-list">
+            {experienceHighlights.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+        </div>
+        <div className="timeline-card">
+          <div className="timeline-head">
+            <GraduationCap aria-hidden="true" />
+            <div>
+              <h3>IK Gujral Punjab Technical University</h3>
+              <span className="timeline-date">Education</span>
+            </div>
+          </div>
+          <div className="education-grid">
+            <div className="edu-item">
+              <span className="edu-date">2025 – Present</span>
+              <h4>MCA</h4>
+              <p>Master of Computer Applications</p>
+            </div>
+            <div className="edu-item">
+              <span className="edu-date">2022 – 2025</span>
+              <h4>BCA</h4>
+              <p>Bachelor of Computer Applications</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </Section>
     <Section id="contact" kicker="Contact" title="Ready to launch something dangerously pretty?">
       <div className="contact-layout">
         <div>
-          <p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and just enough spider energy to catch every broken edge case.</p>
+          <p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and automated follow-up so no enquiry slips through the web.</p>
+          <p className="contact-location"><MapPin size={16} aria-hidden="true"/> {LOCATION_LABEL}</p>
           <ContactLinks />
         </div>
         <ContactForm/>
