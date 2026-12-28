@@ -4,6 +4,7 @@ export interface ProjectItem {
   id: string;
   title: string;
   type: string;
+  role: string;
   category: Exclude<ProjectCategory, 'All'>;
   description: string;
   problem?: string;
@@ -29,6 +30,7 @@ export const PROJECTS: ProjectItem[] = [
     id: 'ai-blog-generator',
     title: 'AI Blog Generator Plugin',
     type: 'WordPress Plugin',
+    role: 'Plugin Developer',
     category: 'Plugins & PHP',
     description:
       'WordPress plugin generating AI-powered blog posts from user-provided titles, with automated content workflows.',
@@ -42,6 +44,7 @@ export const PROJECTS: ProjectItem[] = [
     id: 'hr-leave-management',
     title: 'HR / Leave Management Plugin',
     type: 'Custom Plugin',
+    role: 'Plugin & Dashboard Developer',
     category: 'Plugins & PHP',
     description:
       'Employee leave management with frontend submissions, admin dashboard, task tracking and custom database features.',
@@ -55,12 +58,13 @@ export const PROJECTS: ProjectItem[] = [
     id: 'funnel-automation-systems',
     title: 'Funnel & Automation Systems',
     type: 'Automation Build',
+    role: 'Funnel Builder & CRM Automation Specialist',
     category: 'Automation',
     description:
       'CRM, email, payment and membership automations with webhook integrations, pipelines and lead tracking.',
     problem: 'Incoming enquiries needed consistent follow-up across forms, payments and CRM pipelines.',
-    solution: 'Connected GoHighLevel, Klaviyo, Mailchimp, Zapier and n8n workflows using webhooks for automated routing.',
-    stack: ['GoHighLevel', 'Klaviyo', 'Mailchimp', 'Zapier', 'n8n'],
+    solution: 'Connected GoHighLevel, Klaviyo, Mailchimp, Zapier, Make.com and n8n workflows using webhooks for automated routing.',
+    stack: ['GoHighLevel', 'Klaviyo', 'Mailchimp', 'Zapier', 'Make.com', 'n8n'],
     accentGlyph: '⚡',
     previewTheme: 'blush'
   },
@@ -68,9 +72,12 @@ export const PROJECTS: ProjectItem[] = [
     id: 'cavana-fashion',
     title: 'E-Commerce Store',
     type: 'Shopify Store',
+    role: 'Shopify Store Developer & Customiser',
     category: 'Shopify & Webflow',
     description:
       'Shopify-based online store with custom product pages, payment integration and inventory management.',
+    problem: 'The storefront needed tailored product pages, smooth payment handling and clear inventory management.',
+    solution: 'Customised the Shopify store using Liquid, connected payment integrations and configured inventory workflows.',
     stack: ['Shopify', 'Liquid', 'Payments', 'Inventory'],
     liveUrl: 'https://cavanafashion.com/',
     accentGlyph: 'Sh',
@@ -80,9 +87,12 @@ export const PROJECTS: ProjectItem[] = [
     id: 'vaighai-webflow',
     title: 'Webflow CMS Platform',
     type: 'Webflow CMS',
+    role: 'Webflow & CMS Developer',
     category: 'Shopify & Webflow',
     description:
       'Fully responsive Webflow website with an integrated CMS for blog content, region-based structuring and a language switcher for diverse audiences.',
+    problem: 'Publishing regional blog content for diverse audiences needed a structured, easy-to-manage CMS.',
+    solution: 'Built a responsive Webflow CMS setup with region-based collections and a clean language switcher.',
     stack: ['Webflow', 'CMS', 'Responsive', 'Multilingual'],
     liveUrl: 'https://www.vaighai.com/',
     accentGlyph: 'Wf',
@@ -92,9 +102,12 @@ export const PROJECTS: ProjectItem[] = [
     id: 'supporting-needs',
     title: 'Webflow Form Integration',
     type: 'Webflow Platform',
+    role: 'Webflow Developer & Integrations Specialist',
     category: 'Shopify & Webflow',
     description:
       'Webflow site with form integration and custom submission handling.',
+    problem: 'Site enquiries needed reliable form capture and custom submission handling.',
+    solution: 'Configured Webflow forms with custom integration routing so submissions are handled cleanly.',
     stack: ['Webflow', 'Forms', 'Integrations'],
     liveUrl: 'https://supportingneeds.com.au/',
     accentGlyph: 'FM',

@@ -2,7 +2,7 @@ import React from 'react';
 
 export default function WebGLFallback() {
   return (
-    <div className="webgl-fallback" role="img" aria-label="Pixel-art mascot preview for Tanisha Rajput">
+    <div className="webgl-fallback" role="img" aria-label="Tanisha Rajput, web developer and automation specialist illustration">
       <svg width="112" height="148" viewBox="0 0 16 22" shapeRendering="crispEdges" aria-hidden="true">
         {/* Hair & bow clips */}
         <rect x="4" y="1" width="8" height="6" fill="#4B393E" />

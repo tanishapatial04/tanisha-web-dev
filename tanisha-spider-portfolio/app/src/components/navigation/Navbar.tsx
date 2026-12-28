@@ -100,8 +100,8 @@ export default function Navbar({
             type="button"
             className={`nav-icon-btn ${soundOn ? 'is-on' : ''}`}
             onClick={onToggleSound}
-            aria-label={soundOn ? 'Mute soft click chimes' : 'Enable soft click chimes'}
-            title={soundOn ? 'Sound: On' : 'Sound: Off'}
+            aria-label={soundOn ? 'Mute cozy background music and chimes' : 'Play cozy background music and chimes'}
+            title={soundOn ? 'Cozy Music: On (Click to mute)' : 'Cozy Music: Off (Click to play ♪)'}
           >
             {soundOn ? <Volume2 size={16} aria-hidden="true" /> : <VolumeX size={16} aria-hidden="true" />}
           </button>

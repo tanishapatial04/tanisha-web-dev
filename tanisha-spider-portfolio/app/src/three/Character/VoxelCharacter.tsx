@@ -1,7 +1,8 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { createPinkieMaterials } from '../textures/characterTextures';
+import { createPinkieMaterials, type CharacterMaterialSet } from '../textures/characterTextures';
+import { getOutfit, type OutfitId } from '../../data/outfits';
 import { getPathX, WORLD_WAYPOINTS, type WorldWaypoint } from '../Environment/MinecraftWorld';
 import type { NormalizedPointer } from '../../hooks/usePointerNormalized';
 
@@ -23,6 +24,7 @@ export interface VoxelCharacterProps {
   isMobile?: boolean;
   isAngry?: boolean;
   isZombie?: boolean;
+  outfit?: OutfitId;
   charPosRef?: React.MutableRefObject<THREE.Vector3>;
   onCharacterClick: () => void;
   onHoverChange?: (hovering: boolean) => void;
@@ -67,11 +69,22 @@ export default function VoxelCharacter({
   isMobile = false,
   isAngry = false,
   isZombie = false,
+  outfit = 'blush',
   charPosRef,
   onCharacterClick,
   onHoverChange
 }: VoxelCharacterProps) {
-  const mats = useMemo(() => createPinkieMaterials(), []);
+  // Lazy per-outfit material cache (created once on first select, zero flicker on repeat swaps!)
+  const outfitCacheRef = useRef<Partial<Record<OutfitId, CharacterMaterialSet>>>({});
+  const getOutfitMats = (id: OutfitId): CharacterMaterialSet => {
+    let cached = outfitCacheRef.current[id];
+    if (!cached) {
+      cached = createPinkieMaterials(id);
+      outfitCacheRef.current[id] = cached;
+    }
+    return cached;
+  };
+  const initialMats = useMemo(() => getOutfitMats(outfit), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sharedGeos = useMemo(
     () => ({
@@ -107,12 +120,13 @@ export default function VoxelCharacter({
   );
 
   useEffect(() => {
+    const cache = outfitCacheRef.current;
     return () => {
-      mats.dispose();
+      Object.values(cache).forEach((m) => m?.dispose());
       Object.values(sharedGeos).forEach((g) => g.dispose());
       Object.values(solidMats).forEach((m) => m.dispose());
     };
-  }, [mats, sharedGeos, solidMats]);
+  }, [sharedGeos, solidMats]);
 
   // Articulated rig refs
   const rootRef = useRef<THREE.Group>(null);
@@ -125,12 +139,14 @@ export default function VoxelCharacter({
   const leftLidRef = useRef<THREE.Mesh>(null);
   const rightLidRef = useRef<THREE.Mesh>(null);
   const headMeshRef = useRef<THREE.Mesh>(null);
+  const torsoMeshRef = useRef<THREE.Mesh>(null);
   const leftArmMeshRef = useRef<THREE.Mesh>(null);
   const rightArmMeshRef = useRef<THREE.Mesh>(null);
   const leftLegMeshRef = useRef<THREE.Mesh>(null);
   const rightLegMeshRef = useRef<THREE.Mesh>(null);
   const heartsGroupRef = useRef<THREE.Group>(null);
   const prevZombieRef = useRef(isZombie);
+  const prevOutfitRef = useRef<OutfitId>(outfit);
 
   const [hovered, setHovered] = useState(false);
 
@@ -149,6 +165,9 @@ export default function VoxelCharacter({
     spinEndYaw: -0.18,
     spinDir: 1,
     spinHeartsDone: false,
+    dressSpinElapsed: -1, // >= 0 during half-spin showcase (180deg -> hold -> return)
+    dressSpinStartYaw: 0,
+    dressSpinHeartsDone: false,
     lastSpunSection: initialWp.id,
     waveTimer: 2.0, // Plays welcome wave once on mount
     clickBounce: 0,
@@ -191,33 +210,56 @@ export default function VoxelCharacter({
     }
   }, [waveTrigger]);
 
-  // Swap skin/face/particle colors cleanly when transforming to/from Zombie Pinkie!
+  // Swap outfit textures + 3D bows/trim and trigger graceful HALF-SPIN dress showcase!
   useEffect(() => {
+    const activeMats = getOutfitMats(outfit);
+    const pal = getOutfit(outfit).palette;
+
     if (headMeshRef.current) {
-      headMeshRef.current.material = isZombie ? mats.zombieHeadMats : mats.headMats;
+      headMeshRef.current.material = isZombie ? activeMats.zombieHeadMats : activeMats.headMats;
+    }
+    if (torsoMeshRef.current) {
+      torsoMeshRef.current.material = activeMats.torsoMats;
     }
     if (leftArmMeshRef.current) {
-      leftArmMeshRef.current.material = isZombie ? mats.zombieLeftArmMats : mats.leftArmMats;
+      leftArmMeshRef.current.material = isZombie ? activeMats.zombieLeftArmMats : activeMats.leftArmMats;
     }
     if (rightArmMeshRef.current) {
-      rightArmMeshRef.current.material = isZombie ? mats.zombieRightArmMats : mats.rightArmMats;
+      rightArmMeshRef.current.material = isZombie ? activeMats.zombieRightArmMats : activeMats.rightArmMats;
     }
     if (leftLegMeshRef.current) {
-      leftLegMeshRef.current.material = isZombie ? mats.zombieLeftLegMats : mats.leftLegMats;
+      leftLegMeshRef.current.material = isZombie ? activeMats.zombieLeftLegMats : activeMats.leftLegMats;
     }
     if (rightLegMeshRef.current) {
-      rightLegMeshRef.current.material = isZombie ? mats.zombieRightLegMats : mats.rightLegMats;
+      rightLegMeshRef.current.material = isZombie ? activeMats.zombieRightLegMats : activeMats.rightLegMats;
     }
+
+    solidMats.pinkBow.color.set(pal.P);
+    solidMats.roseBow.color.set(pal.d);
+    solidMats.blushTrim.color.set(pal.q);
     solidMats.skinLid.color.set(isZombie ? '#8DC477' : '#F4D5D1');
-    solidMats.heartMat.color.set(isZombie ? '#8BF56E' : '#F28AA9');
-    solidMats.heartMat.emissive.set(isZombie ? '#4DC43B' : '#E06088');
+    solidMats.heartMat.color.set(isZombie ? '#8BF56E' : pal.P);
+    solidMats.heartMat.emissive.set(isZombie ? '#4DC43B' : pal.d);
 
     if (prevZombieRef.current !== isZombie) {
       prevZombieRef.current = isZombie;
       animState.current.clickBounce = 1.0;
       spawnHearts(lowMotion ? 5 : 11);
     }
-  }, [isZombie, mats, solidMats, lowMotion]);
+
+    if (prevOutfitRef.current !== outfit) {
+      prevOutfitRef.current = outfit;
+      const st = animState.current;
+      if (!lowMotion) {
+        st.spinElapsed = -1;
+        st.dressSpinElapsed = 0;
+        st.dressSpinStartYaw = st.yaw;
+        st.dressSpinHeartsDone = false;
+      } else {
+        spawnHearts(6);
+      }
+    }
+  }, [isZombie, outfit, solidMats, lowMotion]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Trigger replayable 360-degree spin from UI button
   useEffect(() => {
@@ -334,9 +376,36 @@ export default function VoxelCharacter({
       }
     }
 
-    // Update active 360-degree showcase spin
+    // Update active 360-degree arrival spin OR 180-degree dress-showcase half spin
     let spinHop = 0;
-    if (st.spinElapsed >= 0) {
+    if (st.dressSpinElapsed >= 0) {
+      st.dressSpinElapsed += dt;
+      const t = st.dressSpinElapsed;
+      const TURN_OUT = 0.48;
+      const HOLD_END = 0.96;
+      const DONE = 1.46;
+
+      if (t < TURN_OUT) {
+        const u = easeInOutCubic(t / TURN_OUT);
+        st.yaw = st.dressSpinStartYaw + Math.PI * u;
+        spinHop = Math.sin((t / TURN_OUT) * Math.PI) * 0.2;
+      } else if (t < HOLD_END) {
+        // Cute brief back-view hold showcasing the matching large 3D bow!
+        st.yaw = st.dressSpinStartYaw + Math.PI + Math.sin((t - TURN_OUT) * 7) * 0.08;
+        if (!st.dressSpinHeartsDone) {
+          st.dressSpinHeartsDone = true;
+          spawnHearts(9);
+        }
+      } else if (t < DONE) {
+        const u = easeInOutCubic((t - HOLD_END) / (DONE - HOLD_END));
+        const deltaBack = normalizeAngle(presentYaw - (st.dressSpinStartYaw + Math.PI));
+        st.yaw = st.dressSpinStartYaw + Math.PI + (deltaBack > 0 ? deltaBack - Math.PI * 2 : deltaBack) * u;
+        spinHop = Math.sin(((t - HOLD_END) / (DONE - HOLD_END)) * Math.PI) * 0.14;
+      } else {
+        st.dressSpinElapsed = -1;
+        st.yaw = presentYaw;
+      }
+    } else if (st.spinElapsed >= 0) {
       st.spinElapsed += dt;
       const progress = Math.min(1, st.spinElapsed / SPIN_DURATION);
       const eased = easeInOutCubic(progress);
@@ -409,13 +478,13 @@ export default function VoxelCharacter({
       targetLArmZ = -0.12;
       targetRArmZ = 0.12;
       sectionBodyPitch = 0.08;
-    } else if (st.spinElapsed >= 0) {
-      // Twirl arms slightly outward gracefully while showing off back bow!
-      targetLArmZ = -0.78;
-      targetRArmZ = 0.78;
-      targetLArmX = -0.18;
-      targetRArmX = -0.18;
-      sectionBodyPitch = -0.03;
+    } else if (st.spinElapsed >= 0 || st.dressSpinElapsed >= 0) {
+      // Twirl arms slightly outward gracefully while showing off dress & back bow!
+      targetLArmZ = -0.86;
+      targetRArmZ = 0.86;
+      targetLArmX = -0.22;
+      targetRArmX = -0.22;
+      sectionBodyPitch = -0.04;
     } else if (isZombie) {
       // Classic Minecraft zombie pose: both arms straight forward with spooky-cute waddle!
       targetLArmX = -1.52 + (lowMotion ? 0 : Math.sin(st.time * 3.8) * 0.12);
@@ -481,8 +550,8 @@ export default function VoxelCharacter({
       }
     }
 
-    // Active replay wave / click wave overrides right arm outward & high (never while Zombie!)
-    if (st.waveTimer > 0 && !lowMotion && !st.walking && st.spinElapsed < 0 && !isZombie) {
+    // Active replay wave / click wave overrides right arm outward & high (never while Zombie or dress spin!)
+    if (st.waveTimer > 0 && !lowMotion && !st.walking && st.spinElapsed < 0 && st.dressSpinElapsed < 0 && !isZombie) {
       st.waveTimer = Math.max(0, st.waveTimer - dt);
       targetRArmZ = 2.38 + Math.sin(st.time * 11) * 0.26;
       targetRArmX = -0.18;
@@ -600,19 +669,19 @@ export default function VoxelCharacter({
     >
       {/* Left & Right Legs (hip pivot y = 0.75) */}
       <group ref={leftLegRef} position={[-0.128, 0.75, 0]}>
-        <mesh ref={leftLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={mats.leftLegMats}>
+        <mesh ref={leftLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={initialMats.leftLegMats}>
           <boxGeometry args={[0.25, 0.75, 0.25]} />
         </mesh>
       </group>
       <group ref={rightLegRef} position={[0.128, 0.75, 0]}>
-        <mesh ref={rightLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={mats.rightLegMats}>
+        <mesh ref={rightLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={initialMats.rightLegMats}>
           <boxGeometry args={[0.25, 0.75, 0.25]} />
         </mesh>
       </group>
 
       {/* Upper Body Group (waist pivot y = 0.75) */}
       <group ref={bodyRef} position={[0, 0.75, 0]}>
-        <mesh position={[0, 0.375, 0]} castShadow receiveShadow material={mats.torsoMats}>
+        <mesh ref={torsoMeshRef} position={[0, 0.375, 0]} castShadow receiveShadow material={initialMats.torsoMats}>
           <boxGeometry args={[0.5, 0.75, 0.25]} />
         </mesh>
 
@@ -640,7 +709,7 @@ export default function VoxelCharacter({
 
         {/* Oversized Left Arm (shoulder pivot) */}
         <group ref={leftArmRef} position={[-0.365, 0.69, 0]}>
-          <mesh ref={leftArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={mats.leftArmMats}>
+          <mesh ref={leftArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={initialMats.leftArmMats}>
             <boxGeometry args={[0.23, 0.72, 0.24]} />
           </mesh>
           <mesh position={[-0.005, -0.05, 0]} material={solidMats.blushTrim}>
@@ -650,7 +719,7 @@ export default function VoxelCharacter({
 
         {/* Oversized Right Arm (shoulder pivot) */}
         <group ref={rightArmRef} position={[0.365, 0.69, 0]}>
-          <mesh ref={rightArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={mats.rightArmMats}>
+          <mesh ref={rightArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={initialMats.rightArmMats}>
             <boxGeometry args={[0.23, 0.72, 0.24]} />
           </mesh>
           <mesh position={[0.005, -0.05, 0]} material={solidMats.blushTrim}>
@@ -660,10 +729,10 @@ export default function VoxelCharacter({
 
         {/* Head Group */}
         <group ref={headRef} position={[0, 0.75, 0]}>
-          <mesh ref={headMeshRef} position={[0, 0.25, 0]} castShadow receiveShadow material={mats.headMats}>
+          <mesh ref={headMeshRef} position={[0, 0.25, 0]} castShadow receiveShadow material={initialMats.headMats}>
             <boxGeometry args={[0.5, 0.5, 0.5]} />
           </mesh>
-          <mesh position={[0, 0.255, 0]} material={mats.outerHairMats}>
+          <mesh position={[0, 0.255, 0]} material={initialMats.outerHairMats}>
             <boxGeometry args={[0.545, 0.545, 0.545]} />
           </mesh>
           <mesh position={[-0.245, -0.06, 0.14]} geometry={sharedGeos.sideLock} material={solidMats.hairLock} />

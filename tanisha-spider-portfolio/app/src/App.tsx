@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState, useCallback } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import { Heart, RefreshCw } from 'lucide-react';
+import { Heart, RefreshCw, Shirt } from 'lucide-react';
 import Navbar from './components/navigation/Navbar';
 import HeroSection from './components/hero/HeroSection';
 import AboutSection from './components/about/AboutSection';
@@ -13,6 +13,8 @@ import ServicesSection from './components/services/ServicesSection';
 import ContactSection from './components/contact/ContactSection';
 import Footer from './components/layout/Footer';
 import LoadingScreen from './components/ui/LoadingScreen';
+import DressPicker from './components/ui/DressPicker';
+import { getOutfit, type OutfitId } from './data/outfits';
 import { useActiveSection } from './hooks/useActiveSection';
 import { useReducedMotion } from './hooks/useReducedMotion';
 import { usePointerNormalized } from './hooks/usePointerNormalized';
@@ -24,7 +26,13 @@ import {
   ZOMBIE_DIALOGUES,
   CURED_MESSAGE
 } from './data/dialogues';
-import { playSoftPop, playAchievementChime, playZombieGrowl } from './utils/sound';
+import {
+  playSoftPop,
+  playAchievementChime,
+  playZombieGrowl,
+  startAmbientMusic,
+  stopAmbientMusic
+} from './utils/sound';
 import type { WorldTheme } from './three/textures/worldTextures';
 
 const LazyWorldSceneCanvas = React.lazy(() => import('./three/WorldSceneCanvas'));
@@ -42,6 +50,15 @@ export default function App() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [inventoryModalOpen, setInventoryModalOpen] = useState(false);
   const [arcadeOpen, setArcadeOpen] = useState(false);
+  const [wardrobeOpen, setWardrobeOpen] = useState(false);
+  const [outfit, setOutfit] = useState<OutfitId>(() => {
+    try {
+      const saved = localStorage.getItem('tanisha_exe_outfit') as OutfitId | null;
+      return saved || 'blush';
+    } catch {
+      return 'blush';
+    }
+  });
   const [waveTrigger, setWaveTrigger] = useState(0);
   const [spinTrigger, setSpinTrigger] = useState(0);
   const clickCountRef = useRef(0);
@@ -52,28 +69,48 @@ export default function App() {
   const [isZombie, setIsZombie] = useState(false);
   const [bubbleText, setBubbleText] = useState('Happy New Year 2027! Say hi to Snowy ♡');
 
-  const [loadProgress, setLoadProgress] = useState(28);
+  const [loadProgress, setLoadProgress] = useState(14);
   const [loaded, setLoaded] = useState(false);
+  const sceneReadyRef = useRef(false);
+  const minTimePassedRef = useRef(false);
   const xpFillRef = useRef<HTMLDivElement>(null);
 
-  const handleSceneReady = useCallback(() => {
-    setLoadProgress(100);
-    setTimeout(() => setLoaded(true), 120);
+  const tryFinishLoading = useCallback(() => {
+    if (sceneReadyRef.current && minTimePassedRef.current) {
+      setLoadProgress(100);
+      setTimeout(() => setLoaded(true), 160);
+    }
   }, []);
 
+  const handleSceneReady = useCallback(() => {
+    sceneReadyRef.current = true;
+    setLoadProgress((p) => Math.max(p, 84));
+    tryFinishLoading();
+  }, [tryFinishLoading]);
+
   useEffect(() => {
-    const t1 = setTimeout(() => setLoadProgress((p) => Math.max(p, 68)), 140);
-    const t2 = setTimeout(() => setLoadProgress((p) => Math.max(p, 92)), 420);
+    const t1 = setTimeout(() => setLoadProgress((p) => Math.max(p, 38)), 280);
+    const t2 = setTimeout(() => setLoadProgress((p) => Math.max(p, 66)), 780);
+    const t3 = setTimeout(() => setLoadProgress((p) => Math.max(p, 92)), 1400);
+    // Keep pure-black Mini-on-laptop loader visible briefly so visitors actually see it
+    const minTimer = setTimeout(() => {
+      minTimePassedRef.current = true;
+      tryFinishLoading();
+    }, lowMotion ? 650 : 2050);
     const safety = setTimeout(() => {
+      sceneReadyRef.current = true;
+      minTimePassedRef.current = true;
       setLoadProgress(100);
       setLoaded(true);
-    }, 1250);
+    }, 3200);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
+      clearTimeout(t3);
+      clearTimeout(minTimer);
       clearTimeout(safety);
     };
-  }, []);
+  }, [lowMotion, tryFinishLoading]);
 
   useEffect(() => {
     console.log(
@@ -82,6 +119,29 @@ export default function App() {
       'background:#30282D;color:#FCE7E6;padding:4px 8px;'
     );
   }, []);
+
+  useEffect(() => {
+    if (!loaded) {
+      document.documentElement.style.overflow = 'hidden';
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [loaded]);
+
+  useEffect(() => {
+    if (soundOn) {
+      startAmbientMusic();
+    } else {
+      stopAmbientMusic();
+    }
+    return () => stopAmbientMusic();
+  }, [soundOn]);
 
   useEffect(() => {
     document.body.classList.toggle('low-motion', lowMotion);
@@ -219,6 +279,7 @@ export default function App() {
       } else if (e.key === 'Escape') {
         setInventoryModalOpen(false);
         setArcadeOpen(false);
+        setWardrobeOpen(false);
         setMobileOpen(false);
       }
     };
@@ -287,6 +348,18 @@ export default function App() {
     }
   }, [isZombie, soundOn]);
 
+  const handleSelectOutfit = useCallback((id: OutfitId) => {
+    setOutfit(id);
+    try {
+      localStorage.setItem('tanisha_exe_outfit', id);
+    } catch {
+      // ignore
+    }
+    secretPauseRef.current = Date.now() + 4500;
+    setBubbleText(getOutfit(id).bubble);
+    playSoftPop(soundOn, 680);
+  }, [soundOn]);
+
   const handleReplayWave = useCallback(() => {
     setWaveTrigger((w) => w + 1);
     setBubbleText('Hey! You found me ♡');
@@ -317,6 +390,7 @@ export default function App() {
           theme={worldTheme}
           isAngry={isAngry}
           isZombie={isZombie}
+          outfit={outfit}
           onCharacterClick={handleCharacterClick}
           onReady={handleSceneReady}
         />
@@ -353,6 +427,10 @@ export default function App() {
           onOpenArcade={() => {
             setArcadeOpen(true);
             playSoftPop(soundOn, 600);
+          }}
+          onToggleWardrobe={() => {
+            setWardrobeOpen((open) => !open);
+            playSoftPop(soundOn, 640);
           }}
         />
         <div className="world-lane world-lane-right">
@@ -391,7 +469,15 @@ export default function App() {
         </React.Suspense>
       )}
 
-      {/* Subtle corner dialogue + spin dock following Mini's side (never overlaps cards!) */}
+      {wardrobeOpen && (
+        <DressPicker
+          selected={outfit}
+          onSelect={handleSelectOutfit}
+          onClose={() => setWardrobeOpen(false)}
+        />
+      )}
+
+      {/* Subtle corner dialogue + spin/dress dock following Mini's side (never overlaps cards!) */}
       {activeSection !== 'home' && (
         <div
           className={`mascot-mini-dock ${
@@ -402,6 +488,18 @@ export default function App() {
           <div className={`mascot-mini-bubble ${isZombie ? 'is-zombie' : ''}`} role="status">
             {bubbleText}
           </div>
+          <button
+            type="button"
+            className="mascot-mini-btn"
+            onClick={() => {
+              setWardrobeOpen((open) => !open);
+              playSoftPop(soundOn, 640);
+            }}
+            aria-label="Change Mini's dress"
+            title="Change Mini's dress!"
+          >
+            <Shirt size={17} aria-hidden="true" />
+          </button>
           <button
             type="button"
             className="mascot-mini-btn mascot-spin-btn"

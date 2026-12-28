@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
-import { Mail, MessageCircle, ArrowUpRight, Copy, Check, Send } from 'lucide-react';
+import { Mail, MessageCircle, ArrowUpRight, Copy, Check, Send, Globe, Download } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
 import { LinkedInSvg, GitHubSvg } from '../ui/BrandIcons';
+import resumePdf from '../../assets/Tanisha_Thakur_Resume.pdf';
 
 interface FormErrors {
   name?: string;
@@ -70,10 +71,11 @@ export default function ContactSection() {
         <div className="section-header reveal-up">
           <span className="section-tag">◇ Contact · Send Me a Quest</span>
           <h2 className="section-title">
-            Have a quest for me?
+            Ready to turn more visitors into leads?
             <br />
             <span style={{ color: 'var(--pastel-pink)' }}>Let&apos;s build something together. ♡</span>
           </h2>
+          <p className="section-lead">{PROFILE.availabilityLong}</p>
         </div>
 
         <div className="contact-grid">
@@ -118,13 +120,30 @@ export default function ContactSection() {
                 </span>
                 <ArrowUpRight size={16} aria-hidden="true" />
               </a>
+
+              <a className="channel-link" href={PROFILE.portfolioUrl} target="_blank" rel="noopener noreferrer">
+                <span className="channel-icon"><Globe size={18} aria-hidden="true" /></span>
+                <span className="channel-text">
+                  <strong>Portfolio</strong>
+                  <span>tanisha-web-dev.vercel.app</span>
+                </span>
+                <ArrowUpRight size={16} aria-hidden="true" />
+              </a>
             </div>
 
-            <div className="copy-row">
+            <div className="copy-row" style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
               <button type="button" className="pixel-btn pixel-btn-secondary" onClick={handleCopy}>
                 {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                 {copied ? 'Email copied!' : 'Copy email'}
               </button>
+              <a
+                href={resumePdf}
+                download="Tanisha-Rajput-Resume.pdf"
+                className="pixel-btn pixel-btn-ghost"
+                aria-label="Download Tanisha Rajput resume PDF"
+              >
+                <Download size={14} aria-hidden="true" /> Resume PDF
+              </a>
             </div>
           </div>
 
@@ -180,7 +199,7 @@ export default function ContactSection() {
             {status === 'success' && (
               <div className="form-feedback" role="status" aria-live="polite">
                 Because no backend email API is wired here, this opens a pre-filled draft in your email app. If it did not open,{' '}
-                <a href={mailtoHref}>click here to open the email draft</a>.
+                <a href={mailtoHref}>open your pre-filled email draft</a>.
               </div>
             )}
             {status === 'error' && (

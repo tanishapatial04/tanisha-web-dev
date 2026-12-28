@@ -12,7 +12,7 @@ interface CuteSnowmanProps {
 /**
  * Adorable Minecraft-inspired voxel Snowman wearing a dusty-pink pastel scarf,
  * cocoa top hat with gold New Year ribbon, rosy cheeks, and tiny orange carrot nose.
- * Zero Christmas/Santa styling — pure cozy winter New Year charm!
+ * Zero Christmas/Santa styling - pure cozy winter New Year charm!
  */
 export default function CuteSnowman({
   position,

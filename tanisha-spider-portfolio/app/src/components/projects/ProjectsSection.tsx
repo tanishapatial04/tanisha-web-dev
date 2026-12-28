@@ -38,6 +38,7 @@ function ProjectCard({ project }: { project: ProjectItem }) {
 
       <div className="project-body">
         <h3>{project.title}</h3>
+        <p className="project-role"><strong>Role:</strong> {project.role}</p>
         <p className="project-desc">{project.description}</p>
 
         {project.problem && project.solution && (

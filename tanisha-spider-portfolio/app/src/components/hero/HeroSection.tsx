@@ -1,6 +1,8 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, MapPin, RotateCcw, RefreshCw, Gamepad2 } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, MapPin, RotateCcw, RefreshCw, Gamepad2, Shirt, Download } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
+import { LinkedInSvg } from '../ui/BrandIcons';
+import resumePdf from '../../assets/Tanisha_Thakur_Resume.pdf';
 import type { WorldTheme } from '../../three/textures/worldTextures';
 
 interface HeroSectionProps {
@@ -11,6 +13,7 @@ interface HeroSectionProps {
   onReplaySpin: () => void;
   onCureZombie: () => void;
   onOpenArcade: () => void;
+  onToggleWardrobe: () => void;
 }
 
 /**
@@ -25,7 +28,8 @@ export default function HeroSection({
   onReplayWave,
   onReplaySpin,
   onCureZombie,
-  onOpenArcade
+  onOpenArcade,
+  onToggleWardrobe
 }: HeroSectionProps) {
   return (
     <section id="home" className="hero-section world-section-card-left">
@@ -35,17 +39,15 @@ export default function HeroSection({
             <span className="status-dot" aria-hidden="true" />
             <span>
               {worldTheme === 'newyear'
-                ? 'Happy New Year 2027 · Open for builds'
+                ? 'Happy New Year 2027 - Available Jan 2027'
                 : PROFILE.availability}
             </span>
           </div>
 
           <p className="hero-eyebrow">{PROFILE.eyebrow}</p>
 
-          <h1 className="hero-title">
-            I build things
-            <br />
-            <span className="accent">for the web.</span>
+          <h1 className="hero-title hero-title-outcome">
+            I build <span className="accent">websites, funnels</span> and automation that turn visitors into <span className="accent">leads.</span>
           </h1>
 
           <div className="hero-identity">
@@ -57,11 +59,11 @@ export default function HeroSection({
           <p className="hero-intro">{PROFILE.heroIntro}</p>
 
           <div className="hero-buttons">
-            <a href="#about" className="pixel-btn pixel-btn-primary">
-              Explore my world <ArrowDown size={16} aria-hidden="true" />
+            <a href="#projects" className="pixel-btn pixel-btn-primary">
+              View my work <ArrowUpRight size={16} aria-hidden="true" />
             </a>
-            <a href="#projects" className="pixel-btn pixel-btn-secondary">
-              View projects <ArrowUpRight size={16} aria-hidden="true" />
+            <a href="#contact" className="pixel-btn pixel-btn-secondary">
+              Contact me <ArrowDown size={16} aria-hidden="true" />
             </a>
           </div>
 
@@ -69,7 +71,23 @@ export default function HeroSection({
             <span className="hero-meta-item">
               <MapPin size={14} aria-hidden="true" /> {PROFILE.location}
             </span>
-            <span className="hero-meta-item">{PROFILE.brandTagline}</span>
+            <a
+              href={PROFILE.linkedinUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-quick-link"
+              aria-label="Connect with Tanisha Rajput on LinkedIn"
+            >
+              <LinkedInSvg size={13} /> LinkedIn
+            </a>
+            <a
+              href={resumePdf}
+              download="Tanisha-Rajput-Resume.pdf"
+              className="hero-quick-link"
+              aria-label="Download Tanisha Rajput resume PDF"
+            >
+              <Download size={13} aria-hidden="true" /> Resume PDF
+            </a>
           </div>
         </div>
 
@@ -115,6 +133,14 @@ export default function HeroSection({
                 aria-label="Spin character 360 degrees"
               >
                 <RefreshCw size={12} aria-hidden="true" /> Spin
+              </button>
+              <button
+                type="button"
+                className="stage-mini-btn is-dress"
+                onClick={onToggleWardrobe}
+                aria-label="Change Mini's dress"
+              >
+                <Shirt size={12} aria-hidden="true" /> Dress
               </button>
               <button
                 type="button"

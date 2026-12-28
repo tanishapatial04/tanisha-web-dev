@@ -9,6 +9,7 @@ import ErrorBoundary from '../components/ui/ErrorBoundary';
 import { isWebGLAvailable } from '../utils/webgl';
 import type { NormalizedPointer } from '../hooks/usePointerNormalized';
 import type { WorldTheme } from './textures/worldTextures';
+import type { OutfitId } from '../data/outfits';
 
 export interface WorldSceneCanvasProps {
   pointerRef: React.MutableRefObject<NormalizedPointer>;
@@ -19,6 +20,7 @@ export interface WorldSceneCanvasProps {
   theme: WorldTheme;
   isAngry: boolean;
   isZombie: boolean;
+  outfit: OutfitId;
   onCharacterClick: () => void;
   onReady?: () => void;
 }
@@ -170,6 +172,7 @@ export default function WorldSceneCanvas({
   theme,
   isAngry,
   isZombie,
+  outfit,
   onCharacterClick,
   onReady
 }: WorldSceneCanvasProps) {
@@ -221,6 +224,7 @@ export default function WorldSceneCanvas({
             isMobile={isMobile}
             isAngry={isAngry}
             isZombie={isZombie}
+            outfit={outfit}
             charPosRef={charPosRef}
             onCharacterClick={onCharacterClick}
           />

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getOutfit, type OutfitId } from '../../data/outfits';
 
 /**
  * Procedural pixel-art CanvasTexture generator approximating the uploaded
@@ -41,7 +42,7 @@ const P: Record<string, string> = {
   b: '#6A4C52'
 };
 
-// Cute pastel Minecraft Zombie palette (only swaps skin/eyes/mouth — keeps hoodie, hair & bows!)
+// Cute pastel Minecraft Zombie palette (only swaps skin/eyes/mouth - keeps hoodie, hair & bows!)
 const ZP: Record<string, string> = {
   ...P,
   S: '#8DC477', // pastel sage-mint zombie skin
@@ -117,11 +118,15 @@ export interface CharacterMaterialSet {
   dispose: () => void;
 }
 
-export function createPinkieMaterials(): CharacterMaterialSet {
+export function createPinkieMaterials(outfitId: OutfitId = 'blush'): CharacterMaterialSet {
+  const outfitPal = getOutfit(outfitId).palette;
+  const OP: Record<string, string> = { ...P, ...outfitPal };
+  const OZP: Record<string, string> = { ...ZP, ...outfitPal, S: ZP.S, s: ZP.s, B: ZP.B, E: ZP.E, e: ZP.e, W: ZP.W, g: ZP.g, f: ZP.f };
+
   const textures: THREE.CanvasTexture[] = [];
   const materials: THREE.MeshStandardMaterial[] = [];
 
-  const reg = (rows: string[], transparent = false, palette: Record<string, string> = P) => {
+  const reg = (rows: string[], transparent = false, palette: Record<string, string> = OP) => {
     const t = makeTexture(rows, transparent, palette);
     const m = makeMat(t, transparent);
     textures.push(t);
@@ -205,12 +210,12 @@ export function createPinkieMaterials(): CharacterMaterialSet {
   ];
 
   const zombieHeadMats = [
-    reg(headSideRight, false, ZP),
-    reg(headSideLeft, false, ZP),
-    reg(headTop, false, ZP),
-    reg(headBottom, false, ZP),
-    reg(zombieHeadFront, false, ZP),
-    reg(headBack, false, ZP)
+    reg(headSideRight, false, OZP),
+    reg(headSideLeft, false, OZP),
+    reg(headTop, false, OZP),
+    reg(headBottom, false, OZP),
+    reg(zombieHeadFront, false, OZP),
+    reg(headBack, false, OZP)
   ];
 
   // --- OUTER HAIR LAYER (8x8 transparent cutouts for Minecraft layered bangs & pink clips) ---
@@ -380,20 +385,20 @@ export function createPinkieMaterials(): CharacterMaterialSet {
   ];
 
   const zombieLeftArmMats = [
-    reg(armInner, false, ZP),
-    reg(armOuter, false, ZP),
-    reg(armTop, false, ZP),
-    reg(armBottom, false, ZP),
-    reg(armOuter, false, ZP),
-    reg(armInner, false, ZP)
+    reg(armInner, false, OZP),
+    reg(armOuter, false, OZP),
+    reg(armTop, false, OZP),
+    reg(armBottom, false, OZP),
+    reg(armOuter, false, OZP),
+    reg(armInner, false, OZP)
   ];
   const zombieRightArmMats = [
-    reg(armOuter, false, ZP),
-    reg(armInner, false, ZP),
-    reg(armTop, false, ZP),
-    reg(armBottom, false, ZP),
-    reg(armOuter, false, ZP),
-    reg(armInner, false, ZP)
+    reg(armOuter, false, OZP),
+    reg(armInner, false, OZP),
+    reg(armTop, false, OZP),
+    reg(armBottom, false, OZP),
+    reg(armOuter, false, OZP),
+    reg(armInner, false, OZP)
   ];
 
   // --- LEGS (4x12: bare peach thigh, tall cream/white stocking w/ tiny pink bow, chunky pink/white sneaker) ---
@@ -442,7 +447,7 @@ export function createPinkieMaterials(): CharacterMaterialSet {
   const legTop = Array(4).fill('kkkk');
   const legBottom = Array(4).fill('cccc');
 
-  const legMats = (palette: Record<string, string> = P) => [
+  const legMats = (palette: Record<string, string> = OP) => [
     reg(legSide, false, palette),
     reg(legSide, false, palette),
     reg(legTop, false, palette),
@@ -460,10 +465,10 @@ export function createPinkieMaterials(): CharacterMaterialSet {
     rightArmMats,
     zombieLeftArmMats,
     zombieRightArmMats,
-    leftLegMats: legMats(),
-    rightLegMats: legMats(),
-    zombieLeftLegMats: legMats(ZP),
-    zombieRightLegMats: legMats(ZP),
+    leftLegMats: legMats(OP),
+    rightLegMats: legMats(OP),
+    zombieLeftLegMats: legMats(OZP),
+    zombieRightLegMats: legMats(OZP),
     dispose: () => {
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());

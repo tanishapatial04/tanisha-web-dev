@@ -2,14 +2,15 @@ export const PROFILE = {
   brand: 'TANISHA.EXE',
   brandTagline: 'My little corner of the internet.',
   name: 'Tanisha Rajput', // Edit here if you prefer "Tanisha Thakur"
-  role: 'Web Developer & Automation Specialist',
-  shortRole: 'Full Stack Web Developer',
+  role: 'Web Developer and Automation Specialist',
+  shortRole: 'Web Developer & Automation Specialist',
   eyebrow: 'HELLO, PLAYER 01! ♡',
-  heroTitle: 'I build things\nfor the web.',
+  heroTitle: 'I build websites, funnels and automation that turn visitors into leads.',
   heroIntro:
-    'Full-stack web developer with 3+ years of experience building websites, landing pages, sales funnels, CRM systems and marketing automations that turn visitors into leads.',
+    'Web Developer and Automation Specialist with 3+ years of experience. Remote support for US, UK, Australia, UAE and worldwide clients, plus white-label web development for agencies.',
   location: 'Mohali, Punjab (Remote)',
-  availability: 'Open for freelance & agency white-label builds',
+  availability: 'Available Jan 2027 - US hours overlap fine',
+  availabilityLong: 'Available for freelance projects from January 2027, US hours overlap fine.',
   email: 'tanishapatial04@gmail.com',
   phoneDisplay: '+91 6230 697 584',
   whatsappUrl: 'https://wa.me/916230697584',
@@ -23,9 +24,9 @@ export const PROFILE = {
   ],
   aboutHeading: 'Just a girl who loves building things.',
   aboutParagraphs: [
-    'I am a full-stack web developer and automation specialist with 3+ years of hands-on experience building WordPress and custom PHP websites, plugins, dashboards, WooCommerce stores, Shopify customizations and Webflow platforms.',
-    'Beyond the website itself, I build GoHighLevel funnels, CRM pipelines and automation workflows with Klaviyo, Mailchimp, Zapier, Make.com and n8n, including A2P registration support. That way every enquiry is captured and followed up cleanly without relying on someone remembering to reply.',
-    'I partner with business owners, coaches, clinics, real estate teams, e-commerce brands and marketing agencies across the US, UK, Australia, UAE and worldwide remote, including white-label development for overflow work.'
+    'I am a freelance web developer and automation specialist with 3+ years of hands-on experience helping businesses turn visitors into leads using lead generation websites, landing pages, sales funnels, CRM pipelines and marketing automation.',
+    'My automation stack covers GoHighLevel setup, A2P registration support, Klaviyo automation, Mailchimp automation, email and SMS follow-up, Zapier automation, Make.com automation, n8n automation, payment integrations and API and webhook integrations.',
+    'On the web platform side, I work across WordPress, PHP, custom plugins and dashboards, WooCommerce, Shopify, Webflow, migrations, DNS, hosting, SSL, security and speed optimisation. I partner with business owners, coaches, clinics, real estate teams, e-commerce brands and marketing agencies across the US, UK, Australia, UAE and worldwide remote, including white-label web development for agencies.'
   ],
   footerNote: 'Made with warm cocoa, soft pink voxels & clean code. ♡',
   secretFooterMessage:
