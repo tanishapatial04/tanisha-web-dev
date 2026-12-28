@@ -39,3 +39,50 @@
   --t-base: 260ms;
   --t-slow: 540ms;
 }
+
+/* Cozy Night Snow New Year 2027 palette accents (keeps Pinkie cocoa-blush identity!) */
+body[data-theme='newyear'] {
+  --cocoa-deep: #1E1B33;
+  --cocoa-elevated: #26223B;
+  --mocha: #332B47;
+  --mocha-soft: #413757;
+  --mauve: #7B6C8F;
+  --mauve-light: #9B8AAF;
+  --ny-gold: #FFE2A3;
+  background-color: #1E1B33;
+}
+
+body[data-theme='newyear'] .voxel-card {
+  background: rgba(27, 23, 42, 0.93);
+  border-color: rgba(155, 138, 175, 0.72);
+}
+
+body[data-theme='newyear'] .voxel-card::before,
+body[data-theme='newyear'] .voxel-card::after {
+  background: #FFE2A3;
+  opacity: 0.7;
+}
+
+body[data-theme='newyear'] .site-nav {
+  background: rgba(26, 22, 40, 0.92);
+  border-color: rgba(155, 138, 175, 0.78);
+}
+
+body[data-theme='newyear'] .nav-icon-btn.is-ny {
+  color: #FFE2A3;
+  border-color: #FFE2A3;
+}
+
+body[data-theme='newyear'] .site-footer {
+  background: rgba(22, 19, 34, 0.95);
+  border-top-color: rgba(155, 138, 175, 0.65);
+}
+
+body[data-theme='newyear'] .status-dot {
+  background: #FFE2A3;
+  box-shadow: 0 0 10px rgba(255, 226, 163, 0.85);
+}
+
+body[data-theme='newyear'] .xp-progress-fill {
+  background: linear-gradient(90deg, #DF91AB, #F3B8CA, #FFE2A3);
+}

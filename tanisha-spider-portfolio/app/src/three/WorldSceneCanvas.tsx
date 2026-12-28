@@ -8,6 +8,7 @@ import CherryParticles from './Particles/CherryParticles';
 import ErrorBoundary from '../components/ui/ErrorBoundary';
 import { isWebGLAvailable } from '../utils/webgl';
 import type { NormalizedPointer } from '../hooks/usePointerNormalized';
+import type { WorldTheme } from './textures/worldTextures';
 
 export interface WorldSceneCanvasProps {
   pointerRef: React.MutableRefObject<NormalizedPointer>;
@@ -15,24 +16,27 @@ export interface WorldSceneCanvasProps {
   lowMotion: boolean;
   waveTrigger: number;
   spinTrigger: number;
+  theme: WorldTheme;
+  isAngry: boolean;
+  isZombie: boolean;
   onCharacterClick: () => void;
   onReady?: () => void;
 }
 
 /**
- * Lightweight gradient sky dome creating a soft pastel sunset Minecraft sky
- * matching the cocoa-blush UI palette so both Pinkie & text cards read cleanly.
+ * Single persistent gradient sky dome updating uniforms directly in place
+ * -> zero shader recompilation when toggling Night Snow / Cherry Day!
  */
-function SunsetSkyDome() {
+function SkyDome({ theme }: { theme: WorldTheme }) {
   const skyMat = useMemo(
     () =>
       new THREE.ShaderMaterial({
         side: THREE.BackSide,
         depthWrite: false,
         uniforms: {
-          topColor: { value: new THREE.Color('#4B3544') },
-          midColor: { value: new THREE.Color('#96677B') },
-          horizonColor: { value: new THREE.Color('#E8B7C4') }
+          topColor: { value: new THREE.Color('#101226') },
+          midColor: { value: new THREE.Color('#24203C') },
+          horizonColor: { value: new THREE.Color('#503A59') }
         },
         vertexShader: `
           varying vec3 vWorldPos;
@@ -58,19 +62,22 @@ function SunsetSkyDome() {
     []
   );
 
+  useEffect(() => {
+    const isSnow = theme === 'newyear';
+    skyMat.uniforms.topColor.value.set(isSnow ? '#101226' : '#4B3544');
+    skyMat.uniforms.midColor.value.set(isSnow ? '#24203C' : '#96677B');
+    skyMat.uniforms.horizonColor.value.set(isSnow ? '#503A59' : '#E8B7C4');
+  }, [theme, skyMat]);
+
   useEffect(() => () => skyMat.dispose(), [skyMat]);
 
   return (
     <mesh material={skyMat} scale={[68, 68, 68]}>
-      <sphereGeometry args={[1, 16, 12]} />
+      <sphereGeometry args={[1, 14, 10]} />
     </mesh>
   );
 }
 
-/**
- * Smooth cinematic Minecraft camera gliding along Pinkie's cobblestone path.
- * Never locks scrolling or hijacks mouse wheel (no OrbitControls).
- */
 function WalkthroughCamera({
   charPosRef,
   pointerRef,
@@ -94,7 +101,6 @@ function WalkthroughCamera({
     const wp = WORLD_WAYPOINTS.find((w) => w.id === activeSection) ?? WORLD_WAYPOINTS[0];
     const p = pointerRef.current;
 
-    // Gentle framing: keep Pinkie in the open half on desktop, cleanly above hero card on mobile
     const desiredCamX = isMobile ? cp.x * 0.2 : cp.x * 0.14 + (p.active && !lowMotion ? p.x * 0.28 : 0);
     const desiredCamY = isMobile ? 2.15 : 2.02 + (p.active && !lowMotion ? -p.y * 0.12 : 0);
     const desiredCamZ = cp.z + (isMobile ? 7.35 : 5.95);
@@ -124,7 +130,13 @@ function WalkthroughCamera({
   return null;
 }
 
-function SkyFollowDome({ charPosRef }: { charPosRef: React.MutableRefObject<THREE.Vector3> }) {
+function SkyFollowDome({
+  charPosRef,
+  theme
+}: {
+  charPosRef: React.MutableRefObject<THREE.Vector3>;
+  theme: WorldTheme;
+}) {
   const ref = useRef<THREE.Group>(null);
   useFrame(() => {
     if (ref.current) {
@@ -133,7 +145,7 @@ function SkyFollowDome({ charPosRef }: { charPosRef: React.MutableRefObject<THRE
   });
   return (
     <group ref={ref}>
-      <SunsetSkyDome />
+      <SkyDome theme={theme} />
     </group>
   );
 }
@@ -155,6 +167,9 @@ export default function WorldSceneCanvas({
   lowMotion,
   waveTrigger,
   spinTrigger,
+  theme,
+  isAngry,
+  isZombie,
   onCharacterClick,
   onReady
 }: WorldSceneCanvasProps) {
@@ -181,9 +196,9 @@ export default function WorldSceneCanvas({
       <div className="world-canvas-bg" aria-hidden="true">
         <Canvas
           shadows
-          dpr={isMobile ? [1, 1.5] : [1, 2]}
-          camera={{ position: [0.22, 2.35, 5.75], fov: isMobile ? 44 : 38, near: 0.1, far: 120 }}
-          gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }}
+          dpr={isMobile ? [1, 1.25] : [1, 1.5]}
+          camera={{ position: [0.22, 2.02, 5.95], fov: isMobile ? 44 : 38, near: 0.1, far: 120 }}
+          gl={{ antialias: !isMobile, alpha: false, powerPreference: 'high-performance' }}
           onCreated={({ gl }) => {
             gl.domElement.addEventListener('webglcontextlost', (e) => {
               e.preventDefault();
@@ -192,10 +207,11 @@ export default function WorldSceneCanvas({
           }}
           style={{ width: '100%', height: '100%', display: 'block' }}
         >
-          <color attach="background" args={['#6E4F5E']} />
-          <SkyFollowDome charPosRef={charPosRef} />
-          <CozyLighting focusPosRef={charPosRef} />
-          <MinecraftWorld lowMotion={lowMotion} />
+          <color attach="background" args={[theme === 'newyear' ? '#1E1B33' : '#6E4F5E']} />
+          <SkyFollowDome charPosRef={charPosRef} theme={theme} />
+          <CozyLighting focusPosRef={charPosRef} theme={theme} />
+          {/* Never key by theme -> instant zero-flicker material swap! */}
+          <MinecraftWorld lowMotion={lowMotion} theme={theme} />
           <VoxelCharacter
             pointerRef={pointerRef}
             activeSection={activeSection}
@@ -203,10 +219,17 @@ export default function WorldSceneCanvas({
             waveTrigger={waveTrigger}
             spinTrigger={spinTrigger}
             isMobile={isMobile}
+            isAngry={isAngry}
+            isZombie={isZombie}
             charPosRef={charPosRef}
             onCharacterClick={onCharacterClick}
           />
-          <CherryParticles lowMotion={lowMotion} isMobile={isMobile} focusPosRef={charPosRef} />
+          <CherryParticles
+            lowMotion={lowMotion}
+            isMobile={isMobile}
+            theme={theme}
+            focusPosRef={charPosRef}
+          />
           <WalkthroughCamera
             charPosRef={charPosRef}
             pointerRef={pointerRef}

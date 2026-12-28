@@ -1,15 +1,16 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
-import { createWorldMaterials } from '../textures/worldTextures';
+import { createWorldMaterials, type WorldTheme } from '../textures/worldTextures';
+import CuteSnowman from './CuteSnowman';
+import VoxelGift from './VoxelGift';
+import NewYearFireworks from '../Particles/NewYearFireworks';
 
-// Ordered world-space waypoints matching every portfolio section!
-// Alternating right / left so Pinkie walks beside each section's content card!
 export interface WorldWaypoint {
   id: string;
   x: number;
   z: number;
-  cardSide: 'left' | 'right'; // Which side the HTML card sits on
+  cardSide: 'left' | 'right';
   pose: 'wave' | 'think' | 'curious' | 'present';
 }
 
@@ -23,7 +24,6 @@ export const WORLD_WAYPOINTS: WorldWaypoint[] = [
   { id: 'contact', x: 1.55, z: -25.2, cardSide: 'left', pose: 'wave' }
 ];
 
-// Interpolate smooth winding Minecraft cobblestone path X for any Z
 export function getPathX(z: number): number {
   if (z >= WORLD_WAYPOINTS[0].z) return WORLD_WAYPOINTS[0].x;
   const last = WORLD_WAYPOINTS[WORLD_WAYPOINTS.length - 1];
@@ -43,15 +43,73 @@ export function getPathX(z: number): number {
 
 interface MinecraftWorldProps {
   lowMotion: boolean;
+  theme: WorldTheme;
+}
+
+function FairyLightGarland({
+  z,
+  x1,
+  x2,
+  yTop,
+  unitGeo,
+  wireMat,
+  goldMat,
+  pinkMat,
+  iceMat,
+  barkMat
+}: {
+  z: number;
+  x1: number;
+  x2: number;
+  yTop: number;
+  unitGeo: THREE.BoxGeometry;
+  wireMat: THREE.MeshStandardMaterial;
+  goldMat: THREE.MeshStandardMaterial;
+  pinkMat: THREE.MeshStandardMaterial;
+  iceMat: THREE.MeshStandardMaterial;
+  barkMat: THREE.MeshStandardMaterial;
+}) {
+  const bulbs = 7;
+  const palette = [goldMat, pinkMat, iceMat];
+
+  return (
+    <group position={[0, 0, z]}>
+      <mesh position={[x1, yTop / 2, 0]} scale={[0.16, yTop, 0.16]} geometry={unitGeo} material={barkMat} />
+      <mesh position={[x2, yTop / 2, 0]} scale={[0.16, yTop, 0.16]} geometry={unitGeo} material={barkMat} />
+      {Array.from({ length: bulbs }).map((_, i) => {
+        const u = (i + 0.5) / bulbs;
+        const bx = x1 + (x2 - x1) * u;
+        const sag = Math.sin(u * Math.PI) * 0.42;
+        const by = yTop - 0.08 - sag;
+        return (
+          <group key={i} position={[bx, by, 0]}>
+            <mesh position={[0, 0.06, 0]} scale={[0.76, 0.04, 0.04]} geometry={unitGeo} material={wireMat} />
+            <mesh scale={[0.16, 0.18, 0.16]} geometry={unitGeo} material={palette[i % palette.length]} />
+          </group>
+        );
+      })}
+    </group>
+  );
 }
 
 /**
- * Full-scale curated Minecraft cherry-blossom valley extending along Z = +3 .. -32.
- * Uses InstancedMesh for grass terrain, hills, cherry canopies, and path blocks
- * so draw calls stay ultra-low while delivering rich authentic voxel depth.
+ * Persistent dual-theme Minecraft valley.
+ * Caches BOTH 'cherry' and 'newyear' material sets once and swaps references
+ * in place without unmounting InstancedMeshes -> instant zero-flicker toggling!
  */
-export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
-  const mats = useMemo(() => createWorldMaterials(), []);
+export default function MinecraftWorld({ lowMotion, theme }: MinecraftWorldProps) {
+  const isSnow = theme === 'newyear';
+
+  // Cache both themes once for instant <1ms theme swaps with zero blank/pink frames
+  const bothMats = useMemo(
+    () => ({
+      cherry: createWorldMaterials('cherry'),
+      newyear: createWorldMaterials('newyear')
+    }),
+    []
+  );
+  const mats = bothMats[theme];
+
   const cloudsRef = useRef<THREE.Group>(null);
   const grassRef = useRef<THREE.InstancedMesh>(null);
   const dirtHillRef = useRef<THREE.InstancedMesh>(null);
@@ -60,11 +118,15 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
   const trunkRef = useRef<THREE.InstancedMesh>(null);
   const flowersRef = useRef<THREE.InstancedMesh>(null);
   const creamFlowersRef = useRef<THREE.InstancedMesh>(null);
+  const stemsRef = useRef<THREE.InstancedMesh>(null);
+  const streamRef = useRef<THREE.Mesh>(null);
+  const sunRef = useRef<THREE.Mesh>(null);
 
   const unitGeo = useMemo(() => new THREE.BoxGeometry(1, 1, 1), []);
-  const smallGeo = useMemo(() => new THREE.BoxGeometry(0.28, 0.34, 0.28), []);
+  const petalCapGeo = useMemo(() => new THREE.BoxGeometry(0.18, 0.085, 0.18), []);
+  const stemGeo = useMemo(() => new THREE.BoxGeometry(0.055, 0.2, 0.055), []);
+  const stemMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#6E945B', roughness: 0.9 }), []);
 
-  // Build compact instanced block maps for the entire cherry-blossom valley
   const worldData = useMemo(() => {
     const grassBlocks: [number, number, number][] = [];
     const dirtHills: [number, number, number][] = [];
@@ -74,30 +136,32 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
     const flowerBlocks: [number, number, number][] = [];
     const creamFlowerBlocks: [number, number, number][] = [];
 
-    // Ground plane (z = +3 down to -30, x = -7 .. +7) with gentle rolling outer hills
     for (let z = 3; z >= -30; z -= 1) {
       const px = getPathX(z);
       for (let x = -7; x <= 7; x += 1) {
         const distFromPath = Math.abs(x - px);
-        // Shallow pastel water stream crossing near Experience biome (z = -11 .. -12)
-        const isStream = (z === -11 || z === -12) && Math.abs(x - px) > 1.2;
-        if (isStream) {
+        // Entire z = -11 .. -12 band is stream bed so zero grass/cobble shares y=0 with the oak bridge!
+        if (z === -11 || z === -12) {
           dirtHills.push([x, -1.25, z]);
           continue;
         }
 
-        // Cobblestone winding path connecting every section!
         if (distFromPath < 1.15 && z <= 1 && z >= -26) {
           pathBlocks.push([x, -0.5, z]);
           continue;
         }
 
-        // Base valley grass (surface flush at y = 0!)
         grassBlocks.push([x, -0.5, z]);
 
-        // Terraced scenic hills along left/right edges so world feels vast & cozy
         if (Math.abs(x) >= 5) {
-          const hillH = Math.abs(x) >= 6 ? (Math.sin(z * 0.45) > -0.1 ? 2 : 1) : Math.cos(z * 0.55) > 0.25 ? 1 : 0;
+          const hillH =
+            Math.abs(x) >= 6
+              ? Math.sin(z * 0.45) > -0.1
+                ? 2
+                : 1
+              : Math.cos(z * 0.55) > 0.25
+                ? 1
+                : 0;
           for (let h = 1; h <= hillH; h += 1) {
             if (h === hillH) {
               grassBlocks.push([x, h - 0.5, z]);
@@ -107,7 +171,6 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
           }
         }
 
-        // Occasional pastel pixel flowers beside the path
         if (distFromPath >= 1.5 && distFromPath <= 3.6 && Math.abs(x) < 5) {
           const mod = Math.abs((x * 13 + z * 7) % 11);
           if (mod === 0) {
@@ -119,7 +182,6 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
       }
     }
 
-    // Lush voxel cherry-blossom trees framing every biome along both sides!
     const treeCoords: [number, number, number][] = [
       [3.9, 0, -1.5],
       [-4.1, 0, -2.5],
@@ -138,7 +200,6 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
       for (let h = 0; h < trunkH; h += 1) {
         trunkBlocks.push([tx, ty + 0.5 + h, tz]);
       }
-      // Classic puffy Minecraft cherry canopy
       for (let ly = 0; ly <= 2; ly += 1) {
         const span = ly === 2 ? 1 : 2;
         for (let lx = -span; lx <= span; lx += 1) {
@@ -153,9 +214,16 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
     return { grassBlocks, dirtHills, pathBlocks, trunkBlocks, leafBlocks, flowerBlocks, creamFlowerBlocks };
   }, []);
 
-  useEffect(() => {
+  // Upload all instance matrices ONCE on mount (never wiped on theme change!)
+  useLayoutEffect(() => {
     const dummy = new THREE.Object3D();
-    const fill = (mesh: THREE.InstancedMesh | null, list: [number, number, number][], sx = 1, sy = 1, sz = 1) => {
+    const fill = (
+      mesh: THREE.InstancedMesh | null,
+      list: [number, number, number][],
+      sx = 1,
+      sy = 1,
+      sz = 1
+    ) => {
       if (!mesh) return;
       list.forEach(([x, y, z], i) => {
         dummy.position.set(x, y, z);
@@ -165,33 +233,62 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
         mesh.setMatrixAt(i, dummy.matrix);
       });
       mesh.instanceMatrix.needsUpdate = true;
+      mesh.computeBoundingSphere();
     };
 
     fill(grassRef.current, worldData.grassBlocks);
     fill(dirtHillRef.current, worldData.dirtHills);
     fill(cobbleRef.current, worldData.pathBlocks);
     fill(trunkRef.current, worldData.trunkBlocks, 0.72, 1, 0.72);
-    fill(leavesRef.current, worldData.leafBlocks, 1.02, 0.96, 1.02);
-    fill(flowersRef.current, worldData.flowerBlocks);
-    fill(creamFlowersRef.current, worldData.creamFlowerBlocks);
+    fill(leavesRef.current, worldData.leafBlocks, 1.0, 1.0, 1.0);
+    // Dainty blossom heads sitting cleanly atop sage-green stems (Cherry mode only!)
+    const allFlowers = [...worldData.flowerBlocks, ...worldData.creamFlowerBlocks];
+    fill(
+      flowersRef.current,
+      worldData.flowerBlocks.map(([x, , z]) => [x, 0.22, z])
+    );
+    fill(
+      creamFlowersRef.current,
+      worldData.creamFlowerBlocks.map(([x, , z]) => [x, 0.22, z])
+    );
+    fill(
+      stemsRef.current,
+      allFlowers.map(([x, , z]) => [x, 0.1, z])
+    );
   }, [worldData]);
 
+  // Swap cached material pointers cleanly in place (zero disposal, zero flicker!)
+  useLayoutEffect(() => {
+    if (grassRef.current) grassRef.current.material = mats.grassMats;
+    if (dirtHillRef.current) dirtHillRef.current.material = mats.dirtMat;
+    if (cobbleRef.current) cobbleRef.current.material = mats.cobbleMat;
+    if (trunkRef.current) trunkRef.current.material = mats.barkMat;
+    if (leavesRef.current) leavesRef.current.material = mats.cherryMat;
+    if (flowersRef.current) flowersRef.current.material = mats.flowerPinkMat;
+    if (creamFlowersRef.current) creamFlowersRef.current.material = mats.flowerCreamMat;
+    if (streamRef.current) streamRef.current.material = mats.waterMat;
+    if (sunRef.current) sunRef.current.material = mats.sunMat;
+  }, [mats]);
+
+  // Dispose BOTH cached material sets and geometries only on final unmount
   useEffect(() => {
     return () => {
-      mats.dispose();
+      bothMats.cherry.dispose();
+      bothMats.newyear.dispose();
       unitGeo.dispose();
-      smallGeo.dispose();
+      petalCapGeo.dispose();
+      stemGeo.dispose();
+      stemMat.dispose();
     };
-  }, [mats, unitGeo, smallGeo]);
+  }, [bothMats, unitGeo, petalCapGeo, stemGeo, stemMat]);
 
   useFrame((state) => {
     if (lowMotion || !cloudsRef.current) return;
     cloudsRef.current.position.x = Math.sin(state.clock.elapsedTime * 0.08) * 1.4;
   });
 
-  // Cozy voxel lantern posts lining the cobblestone path at each biome stop
   const lanternPosts: [number, number][] = [
-    [2.85, -1.0],
+    [isSnow ? 3.4 : 2.85, -1.0],
     [-2.85, -4.8],
     [2.9, -9.0],
     [-2.85, -13.2],
@@ -200,44 +297,147 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
     [2.8, -25.8]
   ];
 
+  const garlands = [-1.7, -5.6, -9.6, -14.1, -18.2, -22.2, -25.4];
+  const nyMats = bothMats.newyear;
+
   return (
     <group>
-      {/* Main Valley Terrain (Instanced!) */}
+      {/* Persistent Valley Terrain (no castShadow on hundreds of trees/leaves -> massive FPS boost!) */}
       <instancedMesh
         ref={grassRef}
-        args={[unitGeo, mats.grassMats, worldData.grassBlocks.length]}
+        args={[unitGeo, bothMats.newyear.grassMats, worldData.grassBlocks.length]}
         receiveShadow
+        frustumCulled={false}
       />
       <instancedMesh
         ref={dirtHillRef}
-        args={[unitGeo, mats.dirtMat, worldData.dirtHills.length]}
+        args={[unitGeo, bothMats.newyear.dirtMat, worldData.dirtHills.length]}
         receiveShadow
+        frustumCulled={false}
       />
       <instancedMesh
         ref={cobbleRef}
-        args={[unitGeo, mats.cobbleMat, worldData.pathBlocks.length]}
+        args={[unitGeo, bothMats.newyear.cobbleMat, worldData.pathBlocks.length]}
         receiveShadow
+        frustumCulled={false}
       />
       <instancedMesh
         ref={trunkRef}
-        args={[unitGeo, mats.barkMat, worldData.trunkBlocks.length]}
-        castShadow
+        args={[unitGeo, bothMats.newyear.barkMat, worldData.trunkBlocks.length]}
+        frustumCulled={false}
       />
       <instancedMesh
         ref={leavesRef}
-        args={[unitGeo, mats.cherryMat, worldData.leafBlocks.length]}
-        castShadow
+        args={[unitGeo, bothMats.newyear.cherryMat, worldData.leafBlocks.length]}
+        frustumCulled={false}
       />
-      <instancedMesh
-        ref={flowersRef}
-        args={[smallGeo, mats.flowerPinkMat, worldData.flowerBlocks.length]}
-      />
-      <instancedMesh
-        ref={creamFlowersRef}
-        args={[smallGeo, mats.flowerCreamMat, worldData.creamFlowerBlocks.length]}
-      />
+      {/* Cute tiny wildflowers shown only in Cherry Blossom day mode (never plain boxes on snow!) */}
+      <group visible={!isSnow}>
+        <instancedMesh
+          ref={flowersRef}
+          args={[petalCapGeo, bothMats.cherry.flowerPinkMat, worldData.flowerBlocks.length]}
+          frustumCulled={false}
+        />
+        <instancedMesh
+          ref={creamFlowersRef}
+          args={[petalCapGeo, bothMats.cherry.flowerCreamMat, worldData.creamFlowerBlocks.length]}
+          frustumCulled={false}
+        />
+        <instancedMesh
+          ref={stemsRef}
+          args={[stemGeo, stemMat, worldData.flowerBlocks.length + worldData.creamFlowerBlocks.length]}
+          frustumCulled={false}
+        />
+      </group>
 
-      {/* Cozy distant Minecraft wood cottage silhouette beyond Contact */}
+      {/* Pastel / Icy Water Stream */}
+      <mesh ref={streamRef} position={[0, -0.35, -11.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
+        <planeGeometry args={[16, 2.2]} />
+      </mesh>
+      {/* Oak plank bridge cleanly spans the stream with zero coplanar path/grass overlap */}
+      {[-11, -12].map((bz) => (
+        <mesh
+          key={`bridge-${bz}`}
+          position={[getPathX(bz), -0.42, bz]}
+          scale={[2.6, 0.86, 1.0]}
+          geometry={unitGeo}
+          material={mats.plankMat}
+          receiveShadow
+        />
+      ))}
+
+      {/* Hero props casting clean focal shadows */}
+      <mesh position={[2.32, 0.36, -7.8]} scale={[0.72, 0.72, 0.72]} geometry={unitGeo} material={mats.chestMats} castShadow />
+      <mesh position={[2.82, 0.36, -8.55]} scale={[0.72, 0.72, 0.72]} geometry={unitGeo} material={mats.craftMats} castShadow />
+
+      {/* Kept mounted and toggled via `visible` for instant zero-stall theme switch */}
+      <group visible={isSnow}>
+        <CuteSnowman position={[2.68, 0, -0.35]} rotationY={-0.42} lowMotion={lowMotion} />
+        <CuteSnowman position={[-2.62, 0, -14.4]} rotationY={0.45} scale={0.72} lowMotion={lowMotion} />
+
+        {/* Real wrapped New Year gift boxes with overhang lids, cross ribbons & 3D bows! */}
+        <VoxelGift
+          position={[2.28, 0, 0.42]}
+          size={[0.42, 0.36, 0.42]}
+          rotationY={0.22}
+          boxColor="#F3B8CA"
+          lidColor="#F8CDD9"
+          ribbonColor="#FFE09E"
+        />
+        <VoxelGift
+          position={[2.82, 0, 0.3]}
+          size={[0.36, 0.28, 0.36]}
+          rotationY={-0.2}
+          boxColor="#FAF2EF"
+          lidColor="#FFFFFF"
+          ribbonColor="#DF91AB"
+        />
+        <VoxelGift
+          position={[2.56, 0, 0.7]}
+          size={[0.26, 0.22, 0.26]}
+          rotationY={0.4}
+          boxColor="#76545F"
+          lidColor="#8F6774"
+          ribbonColor="#FFE09E"
+        />
+        {/* Extra pair of wrapped gifts beside baby snowman behind the bridge */}
+        <VoxelGift
+          position={[-2.18, 0, -14.15]}
+          size={[0.34, 0.28, 0.34]}
+          rotationY={0.25}
+          boxColor="#FAF2EF"
+          lidColor="#FFFFFF"
+          ribbonColor="#DF91AB"
+        />
+        <VoxelGift
+          position={[-2.48, 0, -13.9]}
+          size={[0.26, 0.22, 0.26]}
+          rotationY={-0.3}
+          boxColor="#F3B8CA"
+          lidColor="#F8CDD9"
+          ribbonColor="#FFE09E"
+        />
+
+        {garlands.map((gz, i) => (
+          <FairyLightGarland
+            key={`garland-${i}`}
+            z={gz}
+            x1={-2.8}
+            x2={2.8}
+            yTop={3.25}
+            unitGeo={unitGeo}
+            wireMat={nyMats.wireMat}
+            goldMat={nyMats.fairyGoldMat}
+            pinkMat={nyMats.fairyPinkMat}
+            iceMat={nyMats.fairyIceMat}
+            barkMat={nyMats.barkMat}
+          />
+        ))}
+
+        <NewYearFireworks lowMotion={lowMotion} />
+      </group>
+
+      {/* Cozy distant Minecraft wood cottage */}
       <group position={[-0.8, 0, -29.2]}>
         <mesh position={[0, 1.05, 0]} scale={[3.4, 2.1, 2.6]} geometry={unitGeo} material={mats.plankMat} />
         <mesh position={[0, 2.4, 0]} scale={[3.8, 0.65, 3.0]} geometry={unitGeo} material={mats.barkMat} />
@@ -245,28 +445,20 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
         <mesh position={[-0.85, 1.15, 1.32]} scale={[0.7, 0.7, 0.08]} geometry={unitGeo} material={mats.lanternMat} />
         <mesh position={[0.85, 1.15, 1.32]} scale={[0.7, 0.7, 0.08]} geometry={unitGeo} material={mats.lanternMat} />
         <mesh position={[0, 0.65, 1.32]} scale={[0.68, 1.3, 0.08]} geometry={unitGeo} material={mats.barkMat} />
+        <group visible={isSnow}>
+          <mesh position={[0, 2.78, 0]} scale={[3.9, 0.16, 3.1]} geometry={unitGeo} material={nyMats.snowMat} />
+          <mesh position={[0, 3.28, 0]} scale={[2.7, 0.16, 2.3]} geometry={unitGeo} material={nyMats.snowMat} />
+          {[-1.4, -0.7, 0, 0.7, 1.4].map((lx, idx) => (
+            <mesh
+              key={`cbulb-${idx}`}
+              position={[lx, 2.02, 1.42]}
+              scale={[0.16, 0.16, 0.16]}
+              geometry={unitGeo}
+              material={idx % 2 === 0 ? nyMats.fairyGoldMat : nyMats.fairyPinkMat}
+            />
+          ))}
+        </group>
       </group>
-
-      {/* Pastel Water Stream crossing near Experience Quest Log */}
-      <mesh position={[0, -0.35, -11.5]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow>
-        <planeGeometry args={[16, 2.2]} />
-        <primitive object={mats.waterMat} attach="material" />
-      </mesh>
-      {/* Oak plank bridge across the stream right on the walking path */}
-      {[-11, -12].map((bz) => (
-        <mesh
-          key={`bridge-${bz}`}
-          position={[getPathX(bz), -0.45, bz]}
-          scale={[2.6, 0.9, 1]}
-          geometry={unitGeo}
-          material={mats.plankMat}
-          receiveShadow
-        />
-      ))}
-
-      {/* Biome props: Chest & Crafting Table right beside Pinkie at Skills (#skills, z ≈ -8.4) */}
-      <mesh position={[2.32, 0.36, -7.8]} scale={[0.72, 0.72, 0.72]} geometry={unitGeo} material={mats.chestMats} castShadow />
-      <mesh position={[2.82, 0.36, -8.55]} scale={[0.72, 0.72, 0.72]} geometry={unitGeo} material={mats.craftMats} castShadow />
 
       {/* Warm pixel lanterns lighting every biome waypoint */}
       {lanternPosts.map(([lx, lz], i) => (
@@ -276,13 +468,12 @@ export default function MinecraftWorld({ lowMotion }: MinecraftWorldProps) {
         </group>
       ))}
 
-      {/* Square glowing Minecraft sunset sun visible through the cherry grove gap */}
-      <mesh position={[0.2, 4.9, -36]}>
-        <boxGeometry args={[4.8, 4.8, 0.4]} />
-        <primitive object={mats.sunMat} attach="material" />
+      {/* Square glowing Minecraft sunset sun / winter moon */}
+      <mesh ref={sunRef} position={[isSnow ? 2.4 : 0.2, isSnow ? 6.2 : 4.9, -36]}>
+        <boxGeometry args={[isSnow ? 3.8 : 4.8, isSnow ? 3.8 : 4.8, 0.4]} />
       </mesh>
 
-      {/* Blocky drifting Minecraft clouds peeking above the horizon */}
+      {/* Blocky drifting Minecraft clouds */}
       <group ref={cloudsRef}>
         {[
           [-5.2, 5.5, -18, 4.6, 0.72, 2.2],

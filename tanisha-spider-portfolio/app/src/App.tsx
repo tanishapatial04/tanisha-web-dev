@@ -20,11 +20,15 @@ import {
   HERO_DIALOGUES,
   IDLE_DIALOGUES,
   SECTION_DIALOGUES,
-  SECRET_CLICK_MESSAGE
+  ANGRY_CLICK_MESSAGES,
+  ZOMBIE_DIALOGUES,
+  CURED_MESSAGE
 } from './data/dialogues';
-import { playSoftPop, playAchievementChime } from './utils/sound';
+import { playSoftPop, playAchievementChime, playZombieGrowl } from './utils/sound';
+import type { WorldTheme } from './three/textures/worldTextures';
 
 const LazyWorldSceneCanvas = React.lazy(() => import('./three/WorldSceneCanvas'));
+const LazyArcadeModal = React.lazy(() => import('./components/games/ArcadeModal'));
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -34,13 +38,19 @@ export default function App() {
   const pointerRef = usePointerNormalized();
 
   const [soundOn, setSoundOn] = useState(false);
+  const [worldTheme, setWorldTheme] = useState<WorldTheme>('newyear');
   const [mobileOpen, setMobileOpen] = useState(false);
   const [inventoryModalOpen, setInventoryModalOpen] = useState(false);
+  const [arcadeOpen, setArcadeOpen] = useState(false);
   const [waveTrigger, setWaveTrigger] = useState(0);
   const [spinTrigger, setSpinTrigger] = useState(0);
   const clickCountRef = useRef(0);
+  const zombieClickRef = useRef(0);
+  const zombieTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const secretPauseRef = useRef(0);
-  const [bubbleText, setBubbleText] = useState(HERO_DIALOGUES[0]);
+  const [isAngry, setIsAngry] = useState(false);
+  const [isZombie, setIsZombie] = useState(false);
+  const [bubbleText, setBubbleText] = useState('Happy New Year 2027! Say hi to Snowy ♡');
 
   const [loadProgress, setLoadProgress] = useState(28);
   const [loaded, setLoaded] = useState(false);
@@ -67,7 +77,7 @@ export default function App() {
 
   useEffect(() => {
     console.log(
-      '%c TANISHA.EXE %c Hey dev friend! Scroll to walk through my cherry-blossom world, press "E" for inventory, or click Pinkie 5 times ♡ ',
+      '%c TANISHA.EXE %c Hey dev friend! Scroll to walk through my world, press "E" for inventory, or click Mini 4 times for a surprise ♡ ',
       'background:#F3B8CA;color:#30282D;font-weight:bold;padding:4px 8px;border-radius:3px;',
       'background:#30282D;color:#FCE7E6;padding:4px 8px;'
     );
@@ -76,6 +86,17 @@ export default function App() {
   useEffect(() => {
     document.body.classList.toggle('low-motion', lowMotion);
   }, [lowMotion]);
+
+  useEffect(() => {
+    document.body.dataset.theme = worldTheme;
+    if (activeSection === 'home' && Date.now() >= secretPauseRef.current) {
+      setBubbleText(
+        worldTheme === 'newyear'
+          ? 'Happy New Year 2027! Say hi to Snowy ♡'
+          : HERO_DIALOGUES[0]
+      );
+    }
+  }, [worldTheme, activeSection]);
 
   // Lenis smooth scroll + GSAP ScrollTrigger sync
   useEffect(() => {
@@ -197,6 +218,7 @@ export default function App() {
         playSoftPop(soundOn, 580);
       } else if (e.key === 'Escape') {
         setInventoryModalOpen(false);
+        setArcadeOpen(false);
         setMobileOpen(false);
       }
     };
@@ -204,20 +226,66 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [soundOn]);
 
+  const handleCureZombie = useCallback(() => {
+    if (zombieTimerRef.current) {
+      clearTimeout(zombieTimerRef.current);
+      zombieTimerRef.current = null;
+    }
+    setIsZombie(false);
+    setIsAngry(false);
+    clickCountRef.current = 0;
+    secretPauseRef.current = Date.now() + 4500;
+    setBubbleText(CURED_MESSAGE);
+    playSoftPop(soundOn, 740);
+  }, [soundOn]);
+
+  useEffect(() => {
+    return () => {
+      if (zombieTimerRef.current) clearTimeout(zombieTimerRef.current);
+    };
+  }, []);
+
   const handleCharacterClick = useCallback(() => {
+    secretPauseRef.current = Date.now() + 10500;
+
+    // Clicking while Zombie plays funny zombie dialogue & spawns green sparkles
+    if (isZombie) {
+      const idx = zombieClickRef.current % ZOMBIE_DIALOGUES.length;
+      zombieClickRef.current += 1;
+      setBubbleText(ZOMBIE_DIALOGUES[idx]);
+      playZombieGrowl(soundOn);
+      return;
+    }
+
     const next = clickCountRef.current + 1;
-    secretPauseRef.current = Date.now() + 6500;
-    if (next >= 5) {
+    clickCountRef.current = next;
+
+    if (next > 3) {
+      // More than 3 clicks -> ANGRY ZOMBIE MODE for 10 seconds!
       clickCountRef.current = 0;
-      setBubbleText(SECRET_CLICK_MESSAGE);
-      playAchievementChime(soundOn);
+      zombieClickRef.current = 1;
+      setIsAngry(true);
+      setIsZombie(true);
+      setBubbleText(ZOMBIE_DIALOGUES[0]);
+      playZombieGrowl(soundOn);
+      if (zombieTimerRef.current) clearTimeout(zombieTimerRef.current);
+      zombieTimerRef.current = setTimeout(() => {
+        setIsZombie(false);
+        setIsAngry(false);
+        setBubbleText(CURED_MESSAGE);
+        zombieTimerRef.current = null;
+      }, 10000);
+    } else if (next === 3) {
+      // Click 3 warning: furrowed angry eyebrows & grumpy shake!
+      setIsAngry(true);
+      setBubbleText(ANGRY_CLICK_MESSAGES[2]);
+      playSoftPop(soundOn, 360);
     } else {
-      clickCountRef.current = next;
-      const line = HERO_DIALOGUES[next % HERO_DIALOGUES.length];
-      setBubbleText(line);
+      setIsAngry(false);
+      setBubbleText(ANGRY_CLICK_MESSAGES[next - 1]);
       playSoftPop(soundOn, 500 + next * 55);
     }
-  }, [soundOn]);
+  }, [isZombie, soundOn]);
 
   const handleReplayWave = useCallback(() => {
     setWaveTrigger((w) => w + 1);
@@ -238,7 +306,7 @@ export default function App() {
         <div ref={xpFillRef} className="xp-progress-fill" />
       </div>
 
-      {/* Fixed full-viewport 3D Minecraft cherry-blossom world behind content */}
+      {/* Fixed full-viewport 3D Minecraft world behind content */}
       <React.Suspense fallback={<div className="world-canvas-static-fallback" aria-hidden="true" />}>
         <LazyWorldSceneCanvas
           pointerRef={pointerRef}
@@ -246,6 +314,9 @@ export default function App() {
           lowMotion={lowMotion}
           waveTrigger={waveTrigger}
           spinTrigger={spinTrigger}
+          theme={worldTheme}
+          isAngry={isAngry}
+          isZombie={isZombie}
           onCharacterClick={handleCharacterClick}
           onReady={handleSceneReady}
         />
@@ -257,6 +328,15 @@ export default function App() {
         onToggleSound={() => setSoundOn((s) => !s)}
         lowMotion={lowMotion}
         onToggleMotion={() => setLowMotion(!lowMotion)}
+        worldTheme={worldTheme}
+        onToggleTheme={() => {
+          setWorldTheme((t) => (t === 'newyear' ? 'cherry' : 'newyear'));
+          playSoftPop(soundOn, 660);
+        }}
+        onOpenArcade={() => {
+          setArcadeOpen(true);
+          playSoftPop(soundOn, 600);
+        }}
         mobileOpen={mobileOpen}
         onToggleMobile={() => setMobileOpen((o) => !o)}
         onCloseMobile={() => setMobileOpen(false)}
@@ -265,8 +345,15 @@ export default function App() {
       <main className="world-foreground">
         <HeroSection
           bubbleText={bubbleText}
+          worldTheme={worldTheme}
+          isZombie={isZombie}
           onReplayWave={handleReplayWave}
           onReplaySpin={handleReplaySpin}
+          onCureZombie={handleCureZombie}
+          onOpenArcade={() => {
+            setArcadeOpen(true);
+            playSoftPop(soundOn, 600);
+          }}
         />
         <div className="world-lane world-lane-right">
           <AboutSection />
@@ -294,7 +381,17 @@ export default function App() {
 
       <Footer onSecretFound={() => playAchievementChime(soundOn)} />
 
-      {/* Subtle corner dialogue + spin dock following Pinkie's side (never overlaps cards!) */}
+      {arcadeOpen && (
+        <React.Suspense fallback={null}>
+          <LazyArcadeModal
+            soundOn={soundOn}
+            theme={worldTheme}
+            onClose={() => setArcadeOpen(false)}
+          />
+        </React.Suspense>
+      )}
+
+      {/* Subtle corner dialogue + spin dock following Mini's side (never overlaps cards!) */}
       {activeSection !== 'home' && (
         <div
           className={`mascot-mini-dock ${
@@ -302,15 +399,15 @@ export default function App() {
           }`}
           aria-label="Mascot status"
         >
-          <div className="mascot-mini-bubble" role="status">
+          <div className={`mascot-mini-bubble ${isZombie ? 'is-zombie' : ''}`} role="status">
             {bubbleText}
           </div>
           <button
             type="button"
             className="mascot-mini-btn mascot-spin-btn"
             onClick={handleReplaySpin}
-            aria-label="Make Pinkie spin 360 degrees"
-            title="Spin Pinkie!"
+            aria-label="Make Mini spin 360 degrees"
+            title="Spin Mini!"
           >
             <RefreshCw size={18} aria-hidden="true" />
           </button>

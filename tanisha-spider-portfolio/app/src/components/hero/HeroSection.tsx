@@ -1,22 +1,31 @@
 import React from 'react';
-import { ArrowDown, ArrowUpRight, MapPin, RotateCcw, RefreshCw } from 'lucide-react';
+import { ArrowDown, ArrowUpRight, MapPin, RotateCcw, RefreshCw, Gamepad2 } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
+import type { WorldTheme } from '../../three/textures/worldTextures';
 
 interface HeroSectionProps {
   bubbleText: string;
+  worldTheme: WorldTheme;
+  isZombie: boolean;
   onReplayWave: () => void;
   onReplaySpin: () => void;
+  onCureZombie: () => void;
+  onOpenArcade: () => void;
 }
 
 /**
- * Open full-viewport Hero over the live 3D Minecraft cherry-blossom world.
- * Left column holds typography & CTAs; right side stays completely open so Pinkie
+ * Open full-viewport Hero over the live 3D Minecraft world.
+ * Left column holds typography & CTAs; right side stays completely open so Mini
  * stands, waves, tracks the cursor, and invites clicks directly in the 3D world.
  */
 export default function HeroSection({
   bubbleText,
+  worldTheme,
+  isZombie,
   onReplayWave,
-  onReplaySpin
+  onReplaySpin,
+  onCureZombie,
+  onOpenArcade
 }: HeroSectionProps) {
   return (
     <section id="home" className="hero-section world-section-card-left">
@@ -24,7 +33,11 @@ export default function HeroSection({
         <div className="hero-copy voxel-card hero-copy-panel">
           <div className="hero-status">
             <span className="status-dot" aria-hidden="true" />
-            <span>{PROFILE.availability}</span>
+            <span>
+              {worldTheme === 'newyear'
+                ? 'Happy New Year 2027 · Open for builds'
+                : PROFILE.availability}
+            </span>
           </div>
 
           <p className="hero-eyebrow">{PROFILE.eyebrow}</p>
@@ -60,23 +73,41 @@ export default function HeroSection({
           </div>
         </div>
 
-        {/* Open viewport window framing Pinkie standing in the cherry-blossom valley */}
+        {/* Open viewport window framing Mini standing in the world */}
         <div className="hero-open-stage">
-          <div className="speech-bubble" role="status" aria-live="polite" key={bubbleText}>
+          <div
+            className={`speech-bubble ${isZombie ? 'is-zombie' : ''}`}
+            role="status"
+            aria-live="polite"
+            key={bubbleText}
+          >
             {bubbleText}
           </div>
 
           <div className="hero-stage-controls">
-            <span className="hero-stage-hint">Scroll to walk · Click Pinkie!</span>
+            <span className="hero-stage-hint">
+              {isZombie ? 'Oops! Zombie mode (10s)' : 'Scroll to walk · Click Mini 4x!'}
+            </span>
             <div className="hero-stage-toolbar">
-              <button
-                type="button"
-                className="stage-mini-btn"
-                onClick={onReplayWave}
-                aria-label="Replay character wave animation"
-              >
-                <RotateCcw size={12} aria-hidden="true" /> Wave
-              </button>
+              {isZombie ? (
+                <button
+                  type="button"
+                  className="stage-mini-btn is-cure"
+                  onClick={onCureZombie}
+                  aria-label="Cure Zombie Mini back to normal"
+                >
+                  Cure ♡
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  className="stage-mini-btn"
+                  onClick={onReplayWave}
+                  aria-label="Replay character wave animation"
+                >
+                  <RotateCcw size={12} aria-hidden="true" /> Wave
+                </button>
+              )}
               <button
                 type="button"
                 className="stage-mini-btn"
@@ -85,13 +116,21 @@ export default function HeroSection({
               >
                 <RefreshCw size={12} aria-hidden="true" /> Spin
               </button>
+              <button
+                type="button"
+                className="stage-mini-btn is-games"
+                onClick={onOpenArcade}
+                aria-label="Play Minecraft mini-games"
+              >
+                <Gamepad2 size={12} aria-hidden="true" /> Play
+              </button>
             </div>
           </div>
         </div>
       </div>
 
       <a href="#about" className="scroll-cue" aria-label="Scroll to walk forward to About section">
-        Scroll to walk with Pinkie <ArrowDown size={14} aria-hidden="true" />
+        Scroll to walk with Mini <ArrowDown size={14} aria-hidden="true" />
       </a>
     </section>
   );

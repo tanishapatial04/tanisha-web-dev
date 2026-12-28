@@ -21,6 +21,8 @@ export interface VoxelCharacterProps {
   waveTrigger: number;
   spinTrigger?: number;
   isMobile?: boolean;
+  isAngry?: boolean;
+  isZombie?: boolean;
   charPosRef?: React.MutableRefObject<THREE.Vector3>;
   onCharacterClick: () => void;
   onHoverChange?: (hovering: boolean) => void;
@@ -63,6 +65,8 @@ export default function VoxelCharacter({
   waveTrigger,
   spinTrigger = 0,
   isMobile = false,
+  isAngry = false,
+  isZombie = false,
   charPosRef,
   onCharacterClick,
   onHoverChange
@@ -78,7 +82,8 @@ export default function VoxelCharacter({
       bowKnot: new THREE.BoxGeometry(0.055, 0.055, 0.05),
       sideLock: new THREE.BoxGeometry(0.085, 0.34, 0.065),
       clipEar: new THREE.BoxGeometry(0.095, 0.065, 0.065),
-      collarFlap: new THREE.BoxGeometry(0.08, 0.18, 0.025)
+      collarFlap: new THREE.BoxGeometry(0.08, 0.18, 0.025),
+      angryBrow: new THREE.BoxGeometry(0.145, 0.038, 0.024)
     }),
     []
   );
@@ -90,6 +95,7 @@ export default function VoxelCharacter({
       roseBow: new THREE.MeshStandardMaterial({ color: '#DF91AB', roughness: 0.8 }),
       blushTrim: new THREE.MeshStandardMaterial({ color: '#F8D4DD', roughness: 0.82 }),
       hairLock: new THREE.MeshStandardMaterial({ color: '#3E2E33', roughness: 0.9 }),
+      angryBrowMat: new THREE.MeshStandardMaterial({ color: '#2E1F25', roughness: 0.9 }),
       heartMat: new THREE.MeshStandardMaterial({
         color: '#F28AA9',
         emissive: '#E06088',
@@ -118,7 +124,13 @@ export default function VoxelCharacter({
   const rightLegRef = useRef<THREE.Group>(null);
   const leftLidRef = useRef<THREE.Mesh>(null);
   const rightLidRef = useRef<THREE.Mesh>(null);
+  const headMeshRef = useRef<THREE.Mesh>(null);
+  const leftArmMeshRef = useRef<THREE.Mesh>(null);
+  const rightArmMeshRef = useRef<THREE.Mesh>(null);
+  const leftLegMeshRef = useRef<THREE.Mesh>(null);
+  const rightLegMeshRef = useRef<THREE.Mesh>(null);
   const heartsGroupRef = useRef<THREE.Group>(null);
+  const prevZombieRef = useRef(isZombie);
 
   const [hovered, setHovered] = useState(false);
 
@@ -178,6 +190,34 @@ export default function VoxelCharacter({
       animState.current.waveTimer = 2.0;
     }
   }, [waveTrigger]);
+
+  // Swap skin/face/particle colors cleanly when transforming to/from Zombie Pinkie!
+  useEffect(() => {
+    if (headMeshRef.current) {
+      headMeshRef.current.material = isZombie ? mats.zombieHeadMats : mats.headMats;
+    }
+    if (leftArmMeshRef.current) {
+      leftArmMeshRef.current.material = isZombie ? mats.zombieLeftArmMats : mats.leftArmMats;
+    }
+    if (rightArmMeshRef.current) {
+      rightArmMeshRef.current.material = isZombie ? mats.zombieRightArmMats : mats.rightArmMats;
+    }
+    if (leftLegMeshRef.current) {
+      leftLegMeshRef.current.material = isZombie ? mats.zombieLeftLegMats : mats.leftLegMats;
+    }
+    if (rightLegMeshRef.current) {
+      rightLegMeshRef.current.material = isZombie ? mats.zombieRightLegMats : mats.rightLegMats;
+    }
+    solidMats.skinLid.color.set(isZombie ? '#8DC477' : '#F4D5D1');
+    solidMats.heartMat.color.set(isZombie ? '#8BF56E' : '#F28AA9');
+    solidMats.heartMat.emissive.set(isZombie ? '#4DC43B' : '#E06088');
+
+    if (prevZombieRef.current !== isZombie) {
+      prevZombieRef.current = isZombie;
+      animState.current.clickBounce = 1.0;
+      spawnHearts(lowMotion ? 5 : 11);
+    }
+  }, [isZombie, mats, solidMats, lowMotion]);
 
   // Trigger replayable 360-degree spin from UI button
   useEffect(() => {
@@ -376,6 +416,14 @@ export default function VoxelCharacter({
       targetLArmX = -0.18;
       targetRArmX = -0.18;
       sectionBodyPitch = -0.03;
+    } else if (isZombie) {
+      // Classic Minecraft zombie pose: both arms straight forward with spooky-cute waddle!
+      targetLArmX = -1.52 + (lowMotion ? 0 : Math.sin(st.time * 3.8) * 0.12);
+      targetRArmX = -1.52 - (lowMotion ? 0 : Math.sin(st.time * 3.8) * 0.12);
+      targetLArmZ = -0.06;
+      targetRArmZ = 0.06;
+      sectionBodyPitch = 0.1;
+      sectionTiltZ = 0.22 + (lowMotion ? 0 : Math.sin(st.time * 3.2) * 0.06);
     } else {
       // Directional section showcase poses pointing toward the HTML card!
       const isCardLeft = wp.cardSide === 'left';
@@ -433,8 +481,8 @@ export default function VoxelCharacter({
       }
     }
 
-    // Active replay wave / click wave overrides right arm outward & high
-    if (st.waveTimer > 0 && !lowMotion && !st.walking && st.spinElapsed < 0) {
+    // Active replay wave / click wave overrides right arm outward & high (never while Zombie!)
+    if (st.waveTimer > 0 && !lowMotion && !st.walking && st.spinElapsed < 0 && !isZombie) {
       st.waveTimer = Math.max(0, st.waveTimer - dt);
       targetRArmZ = 2.38 + Math.sin(st.time * 11) * 0.26;
       targetRArmX = -0.18;
@@ -462,12 +510,17 @@ export default function VoxelCharacter({
     );
     body.rotation.z = THREE.MathUtils.damp(
       body.rotation.z,
-      st.walking ? Math.sin(st.walkPhase) * 0.04 : sway * 0.025,
+      isZombie && !lowMotion
+        ? Math.sin(st.time * 4.4) * 0.09
+        : st.walking
+          ? Math.sin(st.walkPhase) * 0.04
+          : sway * 0.025,
       7,
       dt
     );
 
-    head.rotation.y = THREE.MathUtils.damp(head.rotation.y, targetHeadYaw + idleGlance, 8, dt);
+    const angryShake = isAngry && !isZombie && !lowMotion ? Math.sin(st.time * 28) * 0.14 : 0;
+    head.rotation.y = THREE.MathUtils.damp(head.rotation.y, targetHeadYaw + idleGlance + angryShake, 8, dt);
     head.rotation.x = THREE.MathUtils.damp(head.rotation.x, targetHeadPitch + breath * 0.02, 8, dt);
     head.rotation.z = THREE.MathUtils.damp(
       head.rotation.z,
@@ -547,12 +600,12 @@ export default function VoxelCharacter({
     >
       {/* Left & Right Legs (hip pivot y = 0.75) */}
       <group ref={leftLegRef} position={[-0.128, 0.75, 0]}>
-        <mesh position={[0, -0.375, 0]} castShadow receiveShadow material={mats.leftLegMats}>
+        <mesh ref={leftLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={mats.leftLegMats}>
           <boxGeometry args={[0.25, 0.75, 0.25]} />
         </mesh>
       </group>
       <group ref={rightLegRef} position={[0.128, 0.75, 0]}>
-        <mesh position={[0, -0.375, 0]} castShadow receiveShadow material={mats.rightLegMats}>
+        <mesh ref={rightLegMeshRef} position={[0, -0.375, 0]} castShadow receiveShadow material={mats.rightLegMats}>
           <boxGeometry args={[0.25, 0.75, 0.25]} />
         </mesh>
       </group>
@@ -587,7 +640,7 @@ export default function VoxelCharacter({
 
         {/* Oversized Left Arm (shoulder pivot) */}
         <group ref={leftArmRef} position={[-0.365, 0.69, 0]}>
-          <mesh position={[0, -0.32, 0]} castShadow receiveShadow material={mats.leftArmMats}>
+          <mesh ref={leftArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={mats.leftArmMats}>
             <boxGeometry args={[0.23, 0.72, 0.24]} />
           </mesh>
           <mesh position={[-0.005, -0.05, 0]} material={solidMats.blushTrim}>
@@ -597,7 +650,7 @@ export default function VoxelCharacter({
 
         {/* Oversized Right Arm (shoulder pivot) */}
         <group ref={rightArmRef} position={[0.365, 0.69, 0]}>
-          <mesh position={[0, -0.32, 0]} castShadow receiveShadow material={mats.rightArmMats}>
+          <mesh ref={rightArmMeshRef} position={[0, -0.32, 0]} castShadow receiveShadow material={mats.rightArmMats}>
             <boxGeometry args={[0.23, 0.72, 0.24]} />
           </mesh>
           <mesh position={[0.005, -0.05, 0]} material={solidMats.blushTrim}>
@@ -607,7 +660,7 @@ export default function VoxelCharacter({
 
         {/* Head Group */}
         <group ref={headRef} position={[0, 0.75, 0]}>
-          <mesh position={[0, 0.25, 0]} castShadow receiveShadow material={mats.headMats}>
+          <mesh ref={headMeshRef} position={[0, 0.25, 0]} castShadow receiveShadow material={mats.headMats}>
             <boxGeometry args={[0.5, 0.5, 0.5]} />
           </mesh>
           <mesh position={[0, 0.255, 0]} material={mats.outerHairMats}>
@@ -617,6 +670,21 @@ export default function VoxelCharacter({
           <mesh position={[0.245, -0.06, 0.14]} geometry={sharedGeos.sideLock} material={solidMats.hairLock} />
           <mesh position={[-0.235, 0.515, 0.08]} scale={[1.25, 1.25, 1.15]} geometry={sharedGeos.clipEar} material={solidMats.pinkBow} />
           <mesh position={[0.235, 0.515, 0.08]} scale={[1.25, 1.25, 1.15]} geometry={sharedGeos.clipEar} material={solidMats.pinkBow} />
+          {/* 3D furrowed angry voxel eyebrows (visible on click 3 warning + Zombie mode!) */}
+          <mesh
+            position={[-0.125, 0.275, 0.266]}
+            rotation={[0, 0, -0.34]}
+            visible={isAngry || isZombie}
+            geometry={sharedGeos.angryBrow}
+            material={solidMats.angryBrowMat}
+          />
+          <mesh
+            position={[0.125, 0.275, 0.266]}
+            rotation={[0, 0, 0.34]}
+            visible={isAngry || isZombie}
+            geometry={sharedGeos.angryBrow}
+            material={solidMats.angryBrowMat}
+          />
           <mesh ref={leftLidRef} position={[-0.125, 0.1875, 0.254]} visible={false} geometry={sharedGeos.lidPlane} material={solidMats.skinLid} />
           <mesh ref={rightLidRef} position={[0.125, 0.1875, 0.254]} visible={false} geometry={sharedGeos.lidPlane} material={solidMats.skinLid} />
         </group>

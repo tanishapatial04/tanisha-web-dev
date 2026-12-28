@@ -1,6 +1,7 @@
 import React from 'react';
-import { Menu, X, Volume2, VolumeX, Sparkles } from 'lucide-react';
+import { Menu, X, Volume2, VolumeX, Sparkles, Snowflake, Sun, Gamepad2 } from 'lucide-react';
 import { PROFILE } from '../../data/profile';
+import type { WorldTheme } from '../../three/textures/worldTextures';
 
 const NAV_ITEMS = [
   { id: 'home', label: 'Home' },
@@ -17,6 +18,9 @@ interface NavbarProps {
   onToggleSound: () => void;
   lowMotion: boolean;
   onToggleMotion: () => void;
+  worldTheme: WorldTheme;
+  onToggleTheme: () => void;
+  onOpenArcade: () => void;
   mobileOpen: boolean;
   onToggleMobile: () => void;
   onCloseMobile: () => void;
@@ -28,6 +32,9 @@ export default function Navbar({
   onToggleSound,
   lowMotion,
   onToggleMotion,
+  worldTheme,
+  onToggleTheme,
+  onOpenArcade,
   mobileOpen,
   onToggleMobile,
   onCloseMobile
@@ -62,6 +69,24 @@ export default function Navbar({
         </nav>
 
         <div className="nav-actions">
+          <button
+            type="button"
+            className="nav-icon-btn nav-arcade-btn"
+            onClick={onOpenArcade}
+            aria-label="Open Minecraft mini-game arcade"
+            title="Play Mini-Games!"
+          >
+            <Gamepad2 size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className={`nav-icon-btn ${worldTheme === 'newyear' ? 'is-on is-ny' : ''}`}
+            onClick={onToggleTheme}
+            aria-label={worldTheme === 'newyear' ? 'Switch to cherry blossom world' : 'Switch to night snow New Year world'}
+            title={worldTheme === 'newyear' ? 'Night Snow New Year (Click for Cherry Day)' : 'Cherry Day (Click for Night Snow New Year)'}
+          >
+            {worldTheme === 'newyear' ? <Snowflake size={16} aria-hidden="true" /> : <Sun size={16} aria-hidden="true" />}
+          </button>
           <button
             type="button"
             className={`nav-icon-btn ${lowMotion ? '' : 'is-on'}`}
@@ -107,6 +132,17 @@ export default function Navbar({
               {item.label}
             </a>
           ))}
+          <button
+            type="button"
+            className="pixel-btn pixel-btn-primary"
+            style={{ width: '100%', marginTop: 6 }}
+            onClick={() => {
+              onCloseMobile();
+              onOpenArcade();
+            }}
+          >
+            <Gamepad2 size={15} aria-hidden="true" /> Play Mini-Games
+          </button>
         </nav>
       )}
     </>

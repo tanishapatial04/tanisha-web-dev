@@ -231,8 +231,8 @@
   position: fixed;
   inset: 0;
   z-index: 0;
-  width: 100vw;
-  height: 100vh;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
 }
 
@@ -582,6 +582,245 @@
   border-right: 2px solid #211B1E;
   border-bottom: 2px solid #211B1E;
   transform: rotate(45deg);
+}
+
+.speech-bubble.is-zombie,
+.mascot-mini-bubble.is-zombie {
+  background: #E8FDE2;
+  color: #1F3319;
+  border-color: #2B5924;
+  box-shadow: 0 4px 0 #539E45;
+}
+
+.speech-bubble.is-zombie::after {
+  background: #E8FDE2;
+  border-right-color: #2B5924;
+  border-bottom-color: #2B5924;
+}
+
+.stage-mini-btn.is-cure {
+  border-color: #8BF56E;
+  color: #CFFCC2;
+}
+
+.stage-mini-btn.is-cure:hover {
+  border-color: var(--pastel-pink);
+  color: var(--pastel-pink);
+}
+
+.stage-mini-btn.is-games {
+  border-color: var(--pastel-pink);
+  color: var(--pastel-pink);
+}
+
+/* Mini-Game Arcade Modal */
+.arcade-modal {
+  width: min(560px, 100%);
+  pointer-events: auto;
+}
+
+.game-shell {
+  display: grid;
+  gap: 12px;
+}
+
+.game-hud {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 14px;
+  background: var(--mocha);
+  border: 2px solid var(--mauve);
+  font-family: var(--font-pixel);
+  font-size: 13.5px;
+  color: var(--cream-muted);
+}
+
+.game-hud strong {
+  color: var(--pastel-pink);
+}
+
+.game-lives {
+  color: #FF94B4;
+  letter-spacing: 0.14em;
+  font-size: 15px;
+}
+
+.game-canvas-wrap,
+.mine-grid-wrap {
+  position: relative;
+  border: 2px solid var(--mauve);
+  background: #1B1726;
+  overflow: hidden;
+}
+
+.game-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  image-rendering: pixelated;
+  touch-action: none;
+}
+
+.game-overlay {
+  position: absolute;
+  inset: 0;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 12px;
+  background: rgba(24, 18, 30, 0.84);
+}
+
+.game-overlay h4 {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 24px;
+  color: var(--cream-blush);
+}
+
+.game-overlay p {
+  margin: 0;
+  max-width: 340px;
+  font-size: 13.5px;
+  color: var(--cream-muted);
+}
+
+.game-touch-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.game-tip {
+  font-family: var(--font-pixel);
+  font-size: 11.5px;
+  color: var(--cream-muted);
+}
+
+/* Mine & Bonk 3x3 Minecraft Grid */
+.mine-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  padding: 14px;
+  background: #231D2D;
+}
+
+.mine-tile {
+  position: relative;
+  height: 92px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  background: #3A3042;
+  border: 2px solid var(--mauve);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.08), inset 0 -4px 0 #1B1522;
+  color: var(--cream-blush);
+  transition: transform 90ms ease, border-color 90ms ease;
+}
+
+.mine-tile:active {
+  transform: scale(0.95);
+}
+
+.mine-tile.is-diamond {
+  background: #244858;
+  border-color: #7CE5F7;
+  color: #B4F4FF;
+}
+
+.mine-tile.is-heart {
+  background: #5E3446;
+  border-color: #F3B8CA;
+  color: #FFD6E2;
+}
+
+.mine-tile.is-gold {
+  background: #594624;
+  border-color: #FFE09E;
+  color: #FFF1C9;
+}
+
+.mine-tile.is-zombie {
+  background: #3D6033;
+  border-color: #8BF56E;
+  color: #D2FFC4;
+}
+
+.mine-tile.is-tnt {
+  background: #6B2830;
+  border-color: #FF7A8C;
+  color: #FFD5DC;
+}
+
+.mine-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.mine-tnt-tag {
+  padding: 3px 8px;
+  background: #FAF0EF;
+  color: #30282D;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.mine-label {
+  font-family: var(--font-pixel);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+.mine-zombie-face {
+  position: relative;
+  width: 30px;
+  height: 26px;
+  background: #8DC477;
+  border: 2px solid #2B4524;
+}
+
+.mine-zombie-face .mz-eye {
+  position: absolute;
+  top: 7px;
+  width: 6px;
+  height: 5px;
+  background: #1E3319;
+}
+
+.mine-zombie-face .mz-eye:first-child { left: 4px; }
+.mine-zombie-face .mz-eye:nth-child(2) { right: 4px; }
+
+.mine-zombie-face .mz-mouth {
+  position: absolute;
+  bottom: 4px;
+  left: 7px;
+  width: 12px;
+  height: 4px;
+  background: #2C4226;
+}
+
+.mine-pop {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  font-family: var(--font-pixel);
+  font-size: 13px;
+  font-weight: 700;
+  color: #FFE09E;
+}
+
+.mine-pop.is-bad {
+  color: #FF8BA7;
 }
 
 @keyframes bubblePop {
@@ -1580,6 +1819,30 @@
 }
 
 @media (max-width: 640px) {
+  .site-nav {
+    padding: 0 11px;
+    gap: 8px;
+  }
+
+  .nav-brand {
+    font-size: 15.5px;
+    gap: 6px;
+  }
+
+  .nav-actions {
+    gap: 5px;
+  }
+
+  .nav-arcade-btn {
+    display: none;
+  }
+
+  .nav-icon-btn,
+  .nav-mobile-toggle {
+    width: 32px;
+    height: 32px;
+  }
+
   .projects-grid,
   .services-grid,
   .stats-row {

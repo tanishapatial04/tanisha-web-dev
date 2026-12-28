@@ -19,8 +19,23 @@ export const SECTION_DIALOGUES: Record<string, string> = {
 
 export const IDLE_DIALOGUES = [
   'Still exploring? Take your time ♡',
-  'Psst... try clicking me 5 times!',
+  'Psst... try clicking me 4 times!',
   'Funnels running smoothly today.'
 ];
 
-export const SECRET_CLICK_MESSAGE = 'Achievement Unlocked: Bestie! ♡ (5x Boop!)';
+export const SECRET_CLICK_MESSAGE = 'GRRR!! You made me a ZOMBIE! 🧟‍♀️';
+
+export const ANGRY_CLICK_MESSAGES = [
+  'Boop! Hehe again? (1/4) ♡',
+  'Hey! Stop poking me! (2/4)',
+  'Last warning... one more click! >:( (3/4)'
+];
+
+export const ZOMBIE_DIALOGUES = [
+  'GRRR!! I warned you! 🧟‍♀️',
+  'BRAAAINZZ... jk, got chai?',
+  'Stop poking or I eat your bugs!',
+  '*zombie waddle* Need coffee...'
+];
+
+export const CURED_MESSAGE = '*poof* Phew... back to normal! ♡';

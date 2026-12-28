@@ -41,7 +41,24 @@ const P: Record<string, string> = {
   b: '#6A4C52'
 };
 
-function makeTexture(rows: string[], transparent = false): THREE.CanvasTexture {
+// Cute pastel Minecraft Zombie palette (only swaps skin/eyes/mouth — keeps hoodie, hair & bows!)
+const ZP: Record<string, string> = {
+  ...P,
+  S: '#8DC477', // pastel sage-mint zombie skin
+  s: '#6FA35A', // deeper olive-green shade
+  B: '#DF849C', // rosy angry blush
+  E: '#1E3319', // deep dark zombie eye
+  e: '#78F569', // glowing lime lower iris
+  W: '#EAFFE2', // tiny bright sparkle
+  g: '#2C4226', // grumpy mouth line
+  f: '#FFF9F8'  // tiny cute fang
+};
+
+function makeTexture(
+  rows: string[],
+  transparent = false,
+  palette: Record<string, string> = P
+): THREE.CanvasTexture {
   const h = rows.length;
   const w = rows[0].length;
   const canvas = document.createElement('canvas');
@@ -55,7 +72,7 @@ function makeTexture(rows: string[], transparent = false): THREE.CanvasTexture {
     const row = rows[y];
     for (let x = 0; x < w; x += 1) {
       const ch = row[x];
-      const color = P[ch];
+      const color = palette[ch];
       if (!color || color === 'transparent') continue;
       ctx.fillStyle = color;
       ctx.fillRect(x, y, 1, 1);
@@ -86,12 +103,17 @@ function makeMat(map: THREE.CanvasTexture, transparent = false): THREE.MeshStand
 
 export interface CharacterMaterialSet {
   headMats: THREE.MeshStandardMaterial[];
+  zombieHeadMats: THREE.MeshStandardMaterial[];
   outerHairMats: THREE.MeshStandardMaterial[];
   torsoMats: THREE.MeshStandardMaterial[];
   leftArmMats: THREE.MeshStandardMaterial[];
   rightArmMats: THREE.MeshStandardMaterial[];
+  zombieLeftArmMats: THREE.MeshStandardMaterial[];
+  zombieRightArmMats: THREE.MeshStandardMaterial[];
   leftLegMats: THREE.MeshStandardMaterial[];
   rightLegMats: THREE.MeshStandardMaterial[];
+  zombieLeftLegMats: THREE.MeshStandardMaterial[];
+  zombieRightLegMats: THREE.MeshStandardMaterial[];
   dispose: () => void;
 }
 
@@ -99,8 +121,8 @@ export function createPinkieMaterials(): CharacterMaterialSet {
   const textures: THREE.CanvasTexture[] = [];
   const materials: THREE.MeshStandardMaterial[] = [];
 
-  const reg = (rows: string[], transparent = false) => {
-    const t = makeTexture(rows, transparent);
+  const reg = (rows: string[], transparent = false, palette: Record<string, string> = P) => {
+    const t = makeTexture(rows, transparent, palette);
     const m = makeMat(t, transparent);
     textures.push(t);
     materials.push(m);
@@ -168,6 +190,27 @@ export function createPinkieMaterials(): CharacterMaterialSet {
     reg(headBottom),
     reg(headFront),
     reg(headBack)
+  ];
+
+  // Cute angry zombie face (sage skin, glowing lime iris, tiny grumpy fang mouth!)
+  const zombieHeadFront = [
+    'hhHmHmhh',
+    'hHhmmHhH',
+    'HhHllHhH',
+    'hSShhSSh',
+    'SWESSEWS',
+    'SeESSeES',
+    'sBgfggBs',
+    'sSSSSSSs'
+  ];
+
+  const zombieHeadMats = [
+    reg(headSideRight, false, ZP),
+    reg(headSideLeft, false, ZP),
+    reg(headTop, false, ZP),
+    reg(headBottom, false, ZP),
+    reg(zombieHeadFront, false, ZP),
+    reg(headBack, false, ZP)
   ];
 
   // --- OUTER HAIR LAYER (8x8 transparent cutouts for Minecraft layered bangs & pink clips) ---
@@ -336,6 +379,23 @@ export function createPinkieMaterials(): CharacterMaterialSet {
     reg(armInner)
   ];
 
+  const zombieLeftArmMats = [
+    reg(armInner, false, ZP),
+    reg(armOuter, false, ZP),
+    reg(armTop, false, ZP),
+    reg(armBottom, false, ZP),
+    reg(armOuter, false, ZP),
+    reg(armInner, false, ZP)
+  ];
+  const zombieRightArmMats = [
+    reg(armOuter, false, ZP),
+    reg(armInner, false, ZP),
+    reg(armTop, false, ZP),
+    reg(armBottom, false, ZP),
+    reg(armOuter, false, ZP),
+    reg(armInner, false, ZP)
+  ];
+
   // --- LEGS (4x12: bare peach thigh, tall cream/white stocking w/ tiny pink bow, chunky pink/white sneaker) ---
   const legFront = [
     'kkkk',
@@ -382,23 +442,28 @@ export function createPinkieMaterials(): CharacterMaterialSet {
   const legTop = Array(4).fill('kkkk');
   const legBottom = Array(4).fill('cccc');
 
-  const legMats = () => [
-    reg(legSide),
-    reg(legSide),
-    reg(legTop),
-    reg(legBottom),
-    reg(legFront),
-    reg(legBack)
+  const legMats = (palette: Record<string, string> = P) => [
+    reg(legSide, false, palette),
+    reg(legSide, false, palette),
+    reg(legTop, false, palette),
+    reg(legBottom, false, palette),
+    reg(legFront, false, palette),
+    reg(legBack, false, palette)
   ];
 
   return {
     headMats,
+    zombieHeadMats,
     outerHairMats,
     torsoMats,
     leftArmMats,
     rightArmMats,
+    zombieLeftArmMats,
+    zombieRightArmMats,
     leftLegMats: legMats(),
     rightLegMats: legMats(),
+    zombieLeftLegMats: legMats(ZP),
+    zombieRightLegMats: legMats(ZP),
     dispose: () => {
       materials.forEach((m) => m.dispose());
       textures.forEach((t) => t.dispose());
