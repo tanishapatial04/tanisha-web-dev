@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Mail, Download, ArrowUpRight, Sparkles, Code2, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight, Copy, Check, MapPin, Globe, ShoppingBag, Layers, Zap } from 'lucide-react';
+import { Mail, Download, ArrowUpRight, Sparkles, Database, Workflow, ShieldCheck, GraduationCap, BriefcaseBusiness, Send, ChevronLeft, ChevronRight, Copy, Check, MapPin, Globe, ShoppingBag, Layers, Zap } from 'lucide-react';
 import { motion } from 'framer-motion';
 import heroImage from './assets/hero-no-bg.png';
 import resumePdf from "./assets/Tanisha_Thakur_Resume.pdf";
@@ -31,25 +31,28 @@ const LOCATION_LABEL = 'Mohali, Punjab (Remote)';
 
 const skillGroups = [
   {
-    title: 'Development',
-    items: [
-      'WordPress', 'PHP', 'MySQL', 'JavaScript', 'jQuery', 'AJAX',
-      'GraphQL', 'REST APIs', 'WooCommerce', 'Elementor', 'WPBakery',
-      'Divi', 'Gutenberg', 'ACF'
-    ]
-  },
-  {
-    title: 'CRM & Automation',
+    title: 'Funnels, CRM & Automation',
     items: [
       'GoHighLevel', 'Klaviyo', 'Mailchimp', 'Zapier', 'Make.com',
-      'n8n', 'ClickFunnels', 'Webhooks', 'A2P Registration'
+      'n8n', 'ClickFunnels', 'Webhooks', 'Email & SMS Follow-up',
+      'A2P Registration Support'
     ]
   },
   {
-    title: 'Platforms & Tools',
+    title: 'Websites & E-commerce',
     items: [
-      'Shopify', 'Webflow', 'GitHub', 'VS Code', 'Postman',
-      'cPanel', 'DNS', 'SSL', 'Hosting & Migrations'
+      'Websites', 'Landing Pages', 'Sales Funnels', 'Shopify',
+      'Webflow', 'WooCommerce', 'WordPress', 'Elementor',
+      'WPBakery', 'Divi', 'Gutenberg', 'ACF'
+    ]
+  },
+  {
+    title: 'Development & Integrations',
+    items: [
+      'PHP', 'MySQL', 'JavaScript', 'jQuery', 'AJAX', 'GraphQL',
+      'REST APIs', 'Payment Integrations', 'Custom Plugins & Dashboards',
+      'GitHub', 'VS Code', 'Postman', 'cPanel', 'DNS', 'SSL',
+      'Hosting & Migrations'
     ]
   }
 ];
@@ -57,33 +60,33 @@ const skillGroups = [
 const services = [
   {
     icon: Globe,
-    title: 'WordPress websites',
-    desc: 'Landing pages, custom themes, plugins & dashboards'
-  },
-  {
-    icon: ShoppingBag,
-    title: 'E-commerce',
-    desc: 'WooCommerce, Shopify & Webflow builds and fixes'
+    title: 'Websites & landing pages',
+    desc: 'Lead generation websites, landing pages, custom builds and dashboards'
   },
   {
     icon: Layers,
-    title: 'GoHighLevel',
-    desc: 'Funnels, websites, CRM automation & A2P support'
+    title: 'Sales funnels & GoHighLevel',
+    desc: 'GoHighLevel funnels, CRM setup, pipelines and A2P registration support'
   },
   {
     icon: Mail,
-    title: 'Email automation',
-    desc: 'Klaviyo & Mailchimp setup, flows and integrations'
+    title: 'CRM & email automation',
+    desc: 'Klaviyo email automation, Mailchimp automation, email and SMS follow-up'
   },
   {
     icon: Zap,
-    title: 'Integrations',
-    desc: 'APIs, payments, CRMs, webhooks, Zapier, Make & n8n'
+    title: 'Integrations & workflows',
+    desc: 'Zapier, Make.com and n8n automation, APIs, webhooks and payment setup'
+  },
+  {
+    icon: ShoppingBag,
+    title: 'E-commerce & CMS builds',
+    desc: 'Shopify, Webflow, WooCommerce, WordPress, PHP and custom plugins'
   },
   {
     icon: ShieldCheck,
     title: 'Care & fixes',
-    desc: 'Speed, security, migrations, DNS, hosting & SSL'
+    desc: 'Speed, security, migrations, DNS, hosting and SSL'
   }
 ];
 
@@ -153,20 +156,25 @@ function Hero() {
       <motion.img
         className="hero-swinger-img"
         src={heroImage}
-        alt="Hero image"
+        alt="Tanisha Rajput, Web Developer and Automation Specialist illustration"
+        width={864}
+        height={2278}
+        loading="eager"
+        decoding="async"
+        fetchPriority="high"
         initial={{ rotate: -3, y: -4 }}
         animate={{ rotate: [ -3, 3, -3 ], y: [0, -8, 0] }}
         transition={{ duration: 4.5, repeat: Infinity, repeatType: 'mirror', ease: 'easeInOut' }}
       />
     </div>
     <motion.div className="hero-copy" initial="hidden" animate="visible" variants={fadeUp}>
-      <span className="eyebrow"><Sparkles size={16}/> WordPress &amp; PHP • Funnels • Automation</span>
+      <span className="eyebrow"><Sparkles size={16} aria-hidden="true"/> Websites • Funnels • CRM • Automation</span>
       <h1>Tanisha <span>Rajput</span></h1>
-      <p className="hero-lead">I build websites that capture leads, follow up automatically and ship clean.</p>
+      <p className="hero-lead">I help businesses and agencies turn visitors into leads with websites, funnels, CRM and automation.</p>
       <p className="hero-location"><MapPin size={15} aria-hidden="true"/> {LOCATION_LABEL}</p>
       <div className="hero-actions">
-        <a className="btn primary" href="#projects">See Projects <ArrowUpRight size={18}/></a>
-        <a className="btn ghost" href={resumePdf} download>Resume <Download size={18}/></a>
+        <a className="btn primary" href="#projects">See Projects <ArrowUpRight size={18} aria-hidden="true"/></a>
+        <a className="btn ghost" href={resumePdf} download aria-label="Download Tanisha Rajput resume PDF">Resume <Download size={18} aria-hidden="true"/></a>
       </div>
     </motion.div>
   </section>;
@@ -225,7 +233,7 @@ function ProjectsSlider({ projects }) {
   const trackGap = isSingle ? 0 : slideGap;
 
   return <div className="project-slider" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-    <button className="slider-btn prev" onClick={prev} aria-label="Previous"><ChevronLeft size={20}/></button>
+    <button type="button" className="slider-btn prev" onClick={prev} aria-label="Previous project"><ChevronLeft size={20} aria-hidden="true"/></button>
     <div className="slider-window" ref={sliderWindowRef}>
       <div className="slider-track" style={{ transform: trackTransform, gap: `${trackGap}px`, '--visible': visible, '--gap': `${trackGap}px` }}>
         {projects.map((p, i) => (
@@ -235,16 +243,16 @@ function ProjectsSlider({ projects }) {
             <h3>{p.title}</h3>
             <p>{p.desc}</p>
             <div>{p.stack.map(x => <em key={x}>{x}</em>)}</div>
-            {p.url && <a className="btn ghost view-btn" href={p.url} target="_blank" rel="noopener noreferrer">View Site <ArrowUpRight size={14}/></a>}
+            {p.url && <a className="btn ghost view-btn" href={p.url} target="_blank" rel="noopener noreferrer" aria-label={`View live site: ${p.title}`}>View Site <ArrowUpRight size={14} aria-hidden="true"/></a>}
           </article>
         ))}
       </div>
     </div>
-    <button className="slider-btn next" onClick={next} aria-label="Next"><ChevronRight size={20}/></button>
+    <button type="button" className="slider-btn next" onClick={next} aria-label="Next project"><ChevronRight size={20} aria-hidden="true"/></button>
 
     <div className="slider-dots">
       {Array.from({ length: maxIndex + 1 }).map((_, i) => (
-        <button key={i} className={`dot ${i === index ? 'active' : ''}`} onClick={() => setIndex(i)} aria-label={`Go to slide ${i+1}`}></button>
+        <button type="button" key={i} className={`dot ${i === index ? 'active' : ''}`} onClick={() => setIndex(i)} aria-label={`Go to project slide ${i+1}`}></button>
       ))}
     </div>
   </div>;
@@ -260,7 +268,7 @@ function ContactForm() {
     const data = Object.fromEntries(new FormData(form));
     const name = String(data.name || '').trim();
     const email = String(data.email || '').trim();
-    const projectType = String(data.projectType || 'WordPress Website / Plugin').trim();
+    const projectType = String(data.projectType || 'Website / Landing Page').trim();
     const message = String(data.message || '').trim();
 
     if (!name || !email || !message) {
@@ -269,12 +277,12 @@ function ContactForm() {
       return;
     }
 
-    const subject = `Portfolio Inquiry: ${projectType} — ${name}`;
+    const subject = `Portfolio Inquiry: ${projectType} - ${name}`;
     const body = `Hi Tanisha,\n\nName: ${name}\nEmail: ${email}\nProject Type: ${projectType}\n\nMessage:\n${message}`;
     const href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
     setMailtoHref(href);
-    setStatus('Opening your email app… If it did not launch, use the link below or reach me on LinkedIn/WhatsApp.');
+    setStatus('Opening your email app. If it did not launch, use the link below or reach me on LinkedIn or WhatsApp.');
 
     const link = document.createElement('a');
     link.href = href;
@@ -285,18 +293,18 @@ function ContactForm() {
   };
 
   return <form className="contact-form" onSubmit={handleSubmit}>
-    <input name="name" placeholder="Your name" required />
-    <input name="email" type="email" placeholder="Email address" required />
-    <select name="projectType" defaultValue="WordPress Website / Plugin">
-      <option>WordPress Website / Plugin</option>
-      <option>GoHighLevel Funnel &amp; A2P</option>
-      <option>Email Automation (Klaviyo / Mailchimp)</option>
-      <option>Shopify / Webflow / WooCommerce</option>
-      <option>Zapier / Make.com / n8n Integration</option>
-      <option>Care, Speed &amp; Security Fix</option>
+    <input name="name" placeholder="Your name" aria-label="Your name" required />
+    <input name="email" type="email" placeholder="Email address" aria-label="Email address" required />
+    <select name="projectType" aria-label="Project type" defaultValue="Website / Landing Page">
+      <option>Website / Landing Page</option>
+      <option>Sales Funnel &amp; GoHighLevel (incl. A2P)</option>
+      <option>CRM &amp; Email Automation (Klaviyo / Mailchimp)</option>
+      <option>Zapier / Make.com / n8n Automation</option>
+      <option>Shopify / Webflow / WooCommerce / WordPress</option>
+      <option>Custom Plugin, Dashboard or Fix</option>
     </select>
-    <textarea name="message" placeholder="Tell me what we are building..." required />
-    <button className="btn primary" type="submit">Send via Email <Send size={18}/></button>
+    <textarea name="message" placeholder="Tell me what we are building..." aria-label="Project details" required />
+    <button className="btn primary" type="submit">Send via Email <Send size={18} aria-hidden="true"/></button>
     {status && (
       <p className="form-status" role="status">
         {status}{' '}
@@ -359,22 +367,22 @@ function ContactLinks() {
 
 function App() {
   return <main>
-    <nav className="nav">
+    <nav className="nav" aria-label="Main navigation">
       <a href="#home" className="brand">Tanisha</a>
       <div><a href="#services">Services</a><a href="#skills">Skills</a><a href="#projects">Projects</a><a href="#contact">Contact</a></div>
     </nav>
     <Hero />
-    <div className="marquee"><span>✦ WORDPRESS &amp; PHP ✦ GOHIGHLEVEL FUNNELS ✦ EMAIL AUTOMATION ✦ SHOPIFY &amp; WEBFLOW ✦ ZAPIER • MAKE • N8N ✦ A2P SUPPORT ✦ </span><span>✦ WORDPRESS &amp; PHP ✦ GOHIGHLEVEL FUNNELS ✦ EMAIL AUTOMATION ✦ SHOPIFY &amp; WEBFLOW ✦ ZAPIER • MAKE • N8N ✦ A2P SUPPORT ✦ </span></div>
-    <Section id="about" kicker="Profile" title="WordPress & PHP Developer, Funnels & Automation.">
-      <p className="wide-text">Web developer with 3+ years of hands-on experience building WordPress and custom PHP websites, plugins and dashboards, plus WooCommerce, Shopify and Webflow work.</p>
-      <p className="wide-text">I build GoHighLevel funnels and CRM automation with Klaviyo, Mailchimp, Zapier, Make.com and n8n, including A2P registration support, so enquiries are captured and followed up without depending on someone remembering to reply.</p>
+    <div className="marquee" aria-hidden="true"><span>✦ WEBSITES &amp; LANDING PAGES ✦ SALES FUNNELS ✦ CRM &amp; AUTOMATION ✦ GOHIGHLEVEL &amp; A2P ✦ KLAVIYO &amp; MAILCHIMP ✦ ZAPIER • MAKE • N8N ✦ </span><span>✦ WEBSITES &amp; LANDING PAGES ✦ SALES FUNNELS ✦ CRM &amp; AUTOMATION ✦ GOHIGHLEVEL &amp; A2P ✦ KLAVIYO &amp; MAILCHIMP ✦ ZAPIER • MAKE • N8N ✦ </span></div>
+    <Section id="about" kicker="Profile" title="Web Developer and Automation Specialist.">
+      <p className="wide-text">I am a freelance web developer and automation specialist with 3+ years of experience building lead generation websites, landing pages, sales funnels, and custom dashboards, alongside Shopify, Webflow, WooCommerce, WordPress, PHP, and custom plugins.</p>
+      <p className="wide-text">I work with business owners, coaches, clinics, real estate teams, e-commerce brands, and marketing agencies across the US, UK, Australia, UAE, and worldwide remote, including white-label web development for overflow work. From GoHighLevel, Klaviyo email automation, and Mailchimp automation to Zapier, Make.com, n8n, API and webhook integrations, payment setup, email and SMS follow-up, and A2P registration support, I help turn visitors into leads cleanly.</p>
       <div className="stat-grid">
         <div><b>3+ yrs</b><span>hands-on dev experience</span></div>
-        <div><b>Apr 2023 – Dec 2026</b><span>Web Developer at Avaptech Solutions</span></div>
-        <div><b>MCA</b><span>2025 – Present · IKGPTU</span></div>
+        <div><b>Apr 2023 - Dec 2026</b><span>Web Developer at Avaptech Solutions</span></div>
+        <div><b>MCA</b><span>2025 - Present · IKGPTU</span></div>
       </div>
     </Section>
-    <Section id="services" kicker="Services" title="Websites, funnels and automations that work together.">
+    <Section id="services" kicker="Services" title="Websites, funnels, CRM and automation built to work together.">
       <div className="services-grid">
         {services.map(({ icon: Icon, title, desc }) => (
           <article className="service-card" key={title}>
@@ -385,7 +393,7 @@ function App() {
         ))}
       </div>
     </Section>
-    <Section id="skills" kicker="Skills" title="My tech web — sticky in the best way.">
+    <Section id="skills" kicker="Skills" title="Tools and platforms behind every build.">
       <div className="skill-groups">
         {skillGroups.map((group) => (
           <div className="skill-group" key={group.title}>
@@ -394,9 +402,9 @@ function App() {
           </div>
         ))}
       </div>
-      <div className="feature-grid"><article><Code2/><h3>Frontend + CMS</h3><p>WordPress, WooCommerce, Shopify &amp; Webflow builds and custom code.</p></article><article><Database/><h3>Backend Logic</h3><p>PHP, MySQL, GraphQL, REST APIs and custom admin dashboards.</p></article><article><Workflow/><h3>Funnels &amp; Automation</h3><p>GoHighLevel, Klaviyo, Mailchimp, Zapier, Make.com, n8n &amp; A2P support.</p></article><article><ShieldCheck/><h3>Care &amp; Security</h3><p>Migrations, DNS, hosting, SSL, security and speed optimisation.</p></article></div>
+      <div className="feature-grid"><article><Layers aria-hidden="true"/><h3>Websites &amp; Funnels</h3><p>Landing pages, lead generation websites and sales funnels built to convert.</p></article><article><Workflow aria-hidden="true"/><h3>CRM &amp; Automation</h3><p>GoHighLevel setup, Klaviyo, Mailchimp, email and SMS follow-up, and A2P support.</p></article><article><Database aria-hidden="true"/><h3>Integrations &amp; Backend</h3><p>Zapier, Make.com, n8n, APIs, webhooks, payments, PHP, MySQL and custom dashboards.</p></article><article><ShieldCheck aria-hidden="true"/><h3>Care &amp; Security</h3><p>Migrations, DNS, hosting, SSL, security and speed optimisation.</p></article></div>
     </Section>
-    <Section id="projects" kicker="Selected Projects" title="Selected missions from the spider-verse.">
+    <Section id="projects" kicker="Selected Projects" title="Selected client builds and automation systems.">
       <ProjectsSlider projects={projects} />
     </Section>
     <Section id="experience" kicker="Experience + Education" title="Built in real projects, upgraded through study.">
@@ -405,8 +413,8 @@ function App() {
           <div className="timeline-head">
             <BriefcaseBusiness aria-hidden="true" />
             <div>
-              <h3>Web Developer — Avaptech Solutions</h3>
-              <span className="timeline-date">Apr 2023 – Dec 2026</span>
+              <h3>Web Developer - Avaptech Solutions</h3>
+              <span className="timeline-date">Apr 2023 - Dec 2026</span>
             </div>
           </div>
           <ul className="timeline-list">
@@ -423,12 +431,12 @@ function App() {
           </div>
           <div className="education-grid">
             <div className="edu-item">
-              <span className="edu-date">2025 – Present</span>
+              <span className="edu-date">2025 - Present</span>
               <h4>MCA</h4>
               <p>Master of Computer Applications</p>
             </div>
             <div className="edu-item">
-              <span className="edu-date">2022 – 2025</span>
+              <span className="edu-date">2022 - 2025</span>
               <h4>BCA</h4>
               <p>Bachelor of Computer Applications</p>
             </div>
@@ -436,17 +444,17 @@ function App() {
         </div>
       </div>
     </Section>
-    <Section id="contact" kicker="Contact" title="Ready to launch something dangerously pretty?">
+    <Section id="contact" kicker="Contact" title="Ready to turn more visitors into leads?">
       <div className="contact-layout">
         <div>
-          <p className="wide-text">Send the brief. I’ll bring the strategy, clean code, and automated follow-up so no enquiry slips through the web.</p>
+          <p className="wide-text">Send the brief for your next website, funnel, CRM, or automation project. I take on freelance work and white-label development for agencies across the US, UK, Australia, UAE, and worldwide remote.</p>
           <p className="contact-location"><MapPin size={16} aria-hidden="true"/> {LOCATION_LABEL}</p>
           <ContactLinks />
         </div>
         <ContactForm/>
       </div>
     </Section>
-    <footer>© {new Date().getFullYear()} Tanisha Rajput · Designed with dark pink webs and developer chaos.</footer>
+    <footer>© {new Date().getFullYear()} Tanisha Rajput · Web Developer and Automation Specialist.</footer>
   </main>;
 }
 
