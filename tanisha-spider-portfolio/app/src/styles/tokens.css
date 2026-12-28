@@ -1,0 +1,41 @@
+:root {
+  /* Extracted from Pinkie Minecraft-inspired reference sheet */
+  --cocoa-deep: #30282D;
+  --cocoa-elevated: #382E34;
+  --mocha: #49393F;
+  --mocha-soft: #56434A;
+  --mauve: #76545F;
+  --mauve-light: #946D7A;
+  --rose: #DF91AB;
+  --rose-deep: #C4718E;
+  --pastel-pink: #F3B8CA;
+  --cream-blush: #FCE7E6;
+  --cream-muted: #DEC7CB;
+  --shorts-dark: #4E484A;
+  --skin-peach: #F2CFCD;
+
+  /* Typography */
+  --font-pixel: 'Pixelify Sans', 'Silkscreen', monospace;
+  --font-sans: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+
+  /* Spacing & Layout */
+  --container-max: 1180px;
+  --nav-height: 68px;
+  --section-pad: clamp(68px, 9vw, 112px);
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  /* Voxel Bevel Shadows */
+  --shadow-voxel: 0 4px 0 #211B1E, 0 12px 28px rgba(18, 12, 16, 0.38);
+  --shadow-voxel-sm: 0 3px 0 #211B1E;
+  --shadow-pink-bevel: 0 4px 0 #A75974;
+  --border-pixel: 2px solid var(--mauve);
+  --border-cream: 2px solid rgba(252, 231, 230, 0.24);
+
+  /* Motion */
+  --ease-snappy: cubic-bezier(0.22, 1, 0.36, 1);
+  --t-fast: 160ms;
+  --t-base: 260ms;
+  --t-slow: 540ms;
+}
